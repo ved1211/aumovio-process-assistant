@@ -1,6 +1,7 @@
 // Runs the real AI pipeline once on the three example interviews and saves the raw output.
 //
-//   Local (needs ANTHROPIC_API_KEY in the environment or in .env.local):
+//   Local (needs ANTHROPIC_API_KEY, AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN in the environment
+//   or in .env.local; `vercel env pull` writes a fresh VERCEL_OIDC_TOKEN):
 //     node scripts/generate-example.mjs
 //   Against a deployed site (the key stays on Vercel):
 //     node scripts/generate-example.mjs --endpoint https://your-site.vercel.app/api/analyze
@@ -43,15 +44,21 @@ async function runRemote(url) {
 }
 
 async function runLocal() {
-  if (!process.env.ANTHROPIC_API_KEY && existsSync(new URL('.env.local', root))) {
+  if (existsSync(new URL('.env.local', root))) {
     for (const line of readFileSync(new URL('.env.local', root), 'utf8').split('\n')) {
       const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
       if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
     }
   }
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set (environment or .env.local).');
+  const { resolveProvider, createClient } = await import('../api/_lib/provider.js');
+  const provider = resolveProvider(null);
+  if (!provider) throw new Error('No ANTHROPIC_API_KEY, AI_GATEWAY_API_KEY or VERCEL_OIDC_TOKEN (environment or .env.local).');
+  console.log(`Using ${provider.kind} (${provider.model})`);
   const { runPipeline } = await import('../api/_lib/pipeline.js');
   return runPipeline(notes, {
+    client: createClient(provider),
+    model: provider.model,
+    provider: provider.kind,
     onEvent: (e) => console.log(new Date().toISOString().slice(11, 19), e.type, e.stage || '', e.status || ''),
   });
 }

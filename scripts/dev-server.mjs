@@ -43,7 +43,12 @@ const TYPES = {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname === '/api/analyze') {
-    const { POST } = await import('../api/analyze.js');
+    const { GET, POST } = await import('../api/analyze.js');
+    if (req.method === 'GET') {
+      const response = GET(new Request(url, { headers: req.headers }));
+      res.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text());
+      return;
+    }
     if (req.method !== 'POST') {
       res.writeHead(405).end();
       return;

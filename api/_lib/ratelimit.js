@@ -51,7 +51,7 @@ function memoryCount(key, windowSeconds) {
 }
 
 export async function checkRateLimit(ip) {
-  const dailyLimit = Number(process.env.DAILY_RUN_LIMIT) || 200;
+  const dailyLimit = Number(process.env.DAILY_RUN_LIMIT) || 50;
   const ipKey = `rl:ip:${await hashIp(ip || 'unknown')}`;
   const dayKey = `rl:day:${new Date().toISOString().slice(0, 10)}`;
 

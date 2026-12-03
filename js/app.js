@@ -1,5 +1,6 @@
 // From interview to automation: page logic.
-// Example mode loads a saved real run. Live mode streams three Claude steps from /api/analyze.
+// Example mode loads a saved result written by Claude from the live-mode prompts.
+// Live mode (when switched on) streams three Claude steps from /api/analyze.
 // All AI output is inserted as text (textContent), never as HTML.
 
 import { initGlass } from './glass.js';
@@ -12,7 +13,15 @@ const STAGE_NAMES = { analysis: 'process analysis', solution: 'digital solution'
 const STAGE_NUMBER = { analysis: 2, solution: 3, next_steps: 4 };
 const WORKS_COUNCIL_LINE =
   'Tools that could be used to monitor employee performance need early involvement of the works council (Betriebsrat) and data protection.';
-const EXAMPLE_LINE = 'Example result saved from a real run. Edit the notes and click “Run live” for a new live AI run.';
+const EXAMPLE_LINE = {
+  off: 'Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Live runs are switched off in this public demo.',
+  on: 'Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Edit the notes and click “Run live” for a new live AI run.',
+};
+const NOTES_HELP = {
+  off: 'Live AI runs are switched off in this public demo, so it costs nothing to run. You can still edit the notes. The code for live runs is in the GitHub repo.',
+  on: 'Edit the notes to switch on “Run live”. Live runs call the Claude API, maximum 5 per hour.',
+  own: 'Paste or type your own interview notes over the example, then click “Run live”. Maximum 4,000 characters and 5 live runs per hour.',
+};
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,7 +71,9 @@ const state = {
   result: {},
   lanes: { today: null, compare: null },
   compareMode: 'proposed',
+  live: false, // the public demo runs without live mode; /api/analyze says if it is on
 };
+const exampleLine = () => (state.live ? EXAMPLE_LINE.on : EXAMPLE_LINE.off);
 
 const examplePromise = fetch('/data/example-result.json', { cache: 'no-cache' }).then((r) => {
   if (!r.ok) throw new Error(`example ${r.status}`);
@@ -85,7 +96,7 @@ function updateNotesUi() {
   countEl.textContent = `${fmt(n)} / 4,000 characters`;
   countEl.dataset.over = String(over);
   const changed = notesChanged();
-  runLiveBtn.hidden = !changed;
+  runLiveBtn.hidden = !changed || !state.live;
   resetBtn.hidden = !changed;
   restoreBtn.hidden = changed || !state.draft;
   runLiveBtn.setAttribute('aria-disabled', String(over || state.running));
@@ -123,8 +134,8 @@ restoreBtn.addEventListener('click', () => {
 useOwnBtn.addEventListener('click', () => {
   $('#step-1').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
   notesEl.focus({ preventScroll: true });
-  notesEl.select();
-  $('#notes-help').textContent = 'Paste or type your own interview notes over the example, then click “Run live”. Maximum 4,000 characters and 5 live runs per hour.';
+  if (state.live) notesEl.select();
+  $('#notes-help').textContent = state.live ? NOTES_HELP.own : NOTES_HELP.off;
 });
 
 // ---------- run panel ----------
@@ -262,8 +273,9 @@ function renderSolution(s, a, { animate = true } = {}) {
   const out = outputs.solution;
   const cls = (n) => (animate ? `reveal reveal-${n}` : '');
   const todaySteps = a.steps.map((x) => ({ ...x, tool: x.tool_today }));
-  // Lanes for the proposed process: today's roles first, then any new one such as "Automated flow".
-  const proposedActors = [...a.actors, ...s.proposed_steps.map((x) => x.actor)]
+  // Lanes for the proposed process: the validator's order (flow lane next to its trigger),
+  // or today's roles first and any new one such as "Automated flow" after them.
+  const proposedActors = [...(s.proposed_actors || []), ...a.actors, ...s.proposed_steps.map((x) => x.actor)]
     .filter((actor, i, all) => all.indexOf(actor) === i)
     .filter((actor) => s.proposed_steps.some((x) => x.actor === actor));
   const metrics = {
@@ -553,7 +565,7 @@ async function runExample() {
   runExampleBtn.setAttribute('aria-disabled', 'true');
   resetRunPanel('example');
   resetOutputs();
-  setStatus(EXAMPLE_LINE, 'example');
+  setStatus(exampleLine(), 'example');
   setRunStep('notes', 'done', '3 interviews');
 
   let data;
@@ -739,7 +751,10 @@ function handleLiveError(code, message, stage, before) {
     return;
   }
   const target = STAGES.includes(stage) ? stage : 'analysis';
-  const friendly = `${message} You can try again in a moment, or look at the saved example.`;
+  const friendly =
+    code === 'budget'
+      ? `${message} The saved example still works.`
+      : `${message} You can try again in a moment, or look at the saved example.`;
   setRunStep(target, 'error', 'Stopped');
   showStepError(target, friendly);
   STAGES.slice(STAGES.indexOf(target) + 1).forEach((s) => showIdle(s, 'Not reached in this run.'));
@@ -774,6 +789,16 @@ window.addEventListener('afterprint', () => {
 
 // ---------- start ----------
 updateNotesUi();
+fetch('/api/analyze', { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => {
+    if (!d || d.live !== true) return;
+    state.live = true;
+    $('#notes-help').textContent = NOTES_HELP.on;
+    if (statusEl.dataset.mode === 'example' || !statusEl.dataset.mode) setStatus(exampleLine(), statusEl.dataset.mode || 'example');
+    updateNotesUi();
+  })
+  .catch(() => {});
 initGlass({
   onDone: () => {
     // The app starts the example on its own once the glass is gone (or was skipped before).

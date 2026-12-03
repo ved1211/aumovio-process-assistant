@@ -95,7 +95,7 @@
             <div><dt>Manual emails</dt><dd id="run-emails">-</dd></div>
           </dl>
         </div>
-        <p class="run-source" id="run-source">Example result saved from a real run. Edit the notes and click “Run live” for a new live AI run.</p>
+        <p class="run-source" id="run-source">Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Live runs are switched off in this public demo.</p>
         <a class="run-link" href="#step-2">See the full analysis</a>
       </aside>
 
@@ -113,7 +113,7 @@
     <section class="steps wrap" aria-labelledby="steps-title">
       <div class="section-head">
         <h2 id="steps-title">The four steps</h2>
-        <p class="result-status" id="result-status">Example result saved from a real run. Edit the notes and click “Run live” for a new live AI run.</p>
+        <p class="result-status" id="result-status">Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Live runs are switched off in this public demo.</p>
       </div>
       <p class="sr-only" id="live-status" aria-live="polite" aria-atomic="true"></p>
 
@@ -140,7 +140,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
               <button type="button" class="btn btn-primary" id="run-live" hidden>Run live</button>
             </div>
           </div>
-          <p class="notes-help" id="notes-help">Edit the notes to switch on “Run live”. Live runs call the Claude API, maximum 5 per hour.</p>
+          <p class="notes-help" id="notes-help">Live AI runs are switched off in this public demo, so it costs nothing to run. You can still edit the notes. The code for live runs is in the GitHub repo.</p>
           <p class="notes-error" id="notes-error" role="alert"></p>
         </div>
       </article>
@@ -188,7 +188,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
     <section class="section section-how" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <h2 id="how-title">How I built this with AI</h2>
-        <p class="section-lede">Built with Claude Code in about [HOURS] hours. The live mode uses the Claude API (Claude Haiku 5.5). I wrote the brief, Claude Code wrote most of the code, and I checked the parts that can go wrong.</p>
+        <p class="section-lede">Built with Claude Code in about 1 hour. Live mode is built for the Claude API (Claude Haiku 5.5). It is switched off in this public demo, so the demo costs nothing to run. The saved example was written by Claude from the same three prompts and passed the same checks. I wrote the brief, Claude Code wrote most of the code, and I checked the parts that can go wrong.</p>
         <div class="prompt-grid">
           <figure class="prompt-card">
             <figcaption class="label">Prompt: the design system</figcaption>
@@ -212,7 +212,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
             <figcaption class="label">Prompt: the analysis step at runtime</figcaption>
             <blockquote class="prompt-text"><p>pain_points: 5 to 8 problems that the interviews describe. [...] evidence_quote: an exact quote from the notes, 4 to 15 words, copied word for word. [...] Only use facts from the notes. Do not invent numbers.</p></blockquote>
             <p class="label">What I checked or changed by hand</p>
-            <p>The code checks that every quote really appears in the notes. I read the saved example line by line before publishing it.</p>
+            <p>The code checks that every quote really appears in the notes. That check had a bug at first: it only searched the first 400 characters of the notes. Fixed, and the saved example now proves it. I read the saved example line by line before publishing it.</p>
           </figure>
         </div>
         <p class="honest">I have not yet built Power Automate flows in a company. Step 3 shows how I would design them, and I am learning the Power Platform now.</p>

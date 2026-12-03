@@ -82,10 +82,38 @@ const req = (body, headers = {}) =>
     body: JSON.stringify(body),
   });
 
-delete process.env.ANTHROPIC_API_KEY;
+for (const k of ['ANTHROPIC_API_KEY', 'AI_GATEWAY_API_KEY', 'USE_AI_GATEWAY', 'VERCEL_OIDC_TOKEN', 'LIVE_MODE']) delete process.env[k];
 let res = await POST(req({ notes }));
 assert.equal(res.status, 503);
-ok('no API key: 503 with a friendly message');
+ok('no key and no Vercel token: 503 with a friendly message');
+
+// Provider choice
+const { resolveProvider } = await import('../api/_lib/provider.js');
+const { GET } = await import('../api/analyze.js');
+assert.equal(resolveProvider(req({}, { 'x-vercel-oidc-token': 'oidc' })), null);
+assert.deepEqual(await GET(req({})).json(), { live: false });
+ok('nothing configured: live mode is off, even with a Vercel token present');
+process.env.USE_AI_GATEWAY = '1';
+assert.deepEqual(resolveProvider(req({}, { 'x-vercel-oidc-token': 'oidc' })), { kind: 'gateway', model: 'anthropic/claude-haiku-5.5', token: 'oidc' });
+assert.deepEqual(await GET(req({}, { 'x-vercel-oidc-token': 'oidc' })).json(), { live: true });
+process.env.ANTHROPIC_API_KEY = 'direct';
+assert.equal(resolveProvider(req({}, { 'x-vercel-oidc-token': 'oidc' })).kind, 'anthropic');
+process.env.LIVE_MODE = 'off';
+assert.equal(resolveProvider(req({})), null);
+delete process.env.LIVE_MODE;
+delete process.env.USE_AI_GATEWAY;
+ok('provider: Anthropic key wins, AI Gateway only when switched on, LIVE_MODE=off disables');
+
+// A 402 from the gateway (free credit used up) becomes a friendly budget error
+const Anthropic = (await import('@anthropic-ai/sdk')).default;
+const broke = { messages: { async create() { throw Anthropic.APIError.generate(402, { error: { message: 'no credit' } }, 'no credit', new Headers()); } } };
+try {
+  await runPipeline(notes, { client: broke });
+  assert.fail('should throw');
+} catch (err) {
+  assert.equal(err.code, 'budget');
+}
+ok('402 (no AI credit left) becomes a friendly budget error');
 
 process.env.ANTHROPIC_API_KEY = 'test-placeholder';
 res = await POST(req({ notes: 'x'.repeat(4001) }));

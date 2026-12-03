@@ -20,7 +20,7 @@ export function cleanText(value, max = MAX_TEXT) {
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const arr = (v) => (Array.isArray(v) ? v : []);
-const norm = (s) => cleanText(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s, max = MAX_TEXT) => cleanText(s, max).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 function canonicalActor(name, actors) {
   const n = norm(name);
@@ -91,6 +91,7 @@ export function validateAnalysis(raw, { notes = '' } = {}) {
   const stepIds = new Set(steps.map((s) => s.id));
 
   const pains = arr(raw.pain_points).filter(isObj);
+  const notesText = notes ? norm(notes, Infinity) : ''; // the notes are not capped, so late quotes are found too
   if (pains.length < 2) errors.push(`pain_points: expected at least 2, got ${pains.length}`);
   const pain_points = [];
   pains.slice(0, 10).forEach((p) => {
@@ -108,7 +109,7 @@ export function validateAnalysis(raw, { notes = '' } = {}) {
       impact,
       evidence_quote: quote,
       source: cleanText(p.source, 60),
-      quote_found: notes ? norm(notes).includes(norm(quote)) : null,
+      quote_found: notes ? notesText.includes(norm(quote)) : null,
     });
   });
   // Number pain points in process order so the diagram reads 1, 2, 3 from top to bottom.
@@ -176,6 +177,13 @@ export function validateSolution(raw, { analysis }) {
 
   const actors = [...analysis.actors];
   const proposed_steps = normaliseSteps(raw.proposed_steps, actors, 'tool', errors, 'proposed_steps', { min: 4, max: 12 });
+  // Put the "Automated flow" lane second, next to the lane that triggers it, so its links
+  // do not cross every other lane in the diagram.
+  const flowIndex = actors.findIndex((x) => /automated flow/i.test(x));
+  if (flowIndex > 1) {
+    actors.splice(1, 0, ...actors.splice(flowIndex, 1));
+    proposed_steps.sort((x, y) => x.order - y.order || actors.indexOf(x.actor) - actors.indexOf(y.actor));
+  }
 
   const est = isObj(raw.estimates) ? raw.estimates : {};
   const today = Math.max(0, Math.round(Number(est.manual_emails_today) || 0));

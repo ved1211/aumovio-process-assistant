@@ -11,6 +11,8 @@ It turns stakeholder interview notes into four things:
 
 The example uses three fictional interviews about intern onboarding. No internal AUMOVIO information is used.
 
+**Public demo: live mode is off.** The public demo shows a saved example and costs nothing to run. Live mode, the code that calls Claude Haiku 5.5 for new notes, is fully built and tested offline, and switches on as soon as a key is set (see below).
+
 ## How it works
 
 - `index.html`, `css/` and `js/` are a static page with no build step.
@@ -36,6 +38,8 @@ For live runs, create `.env.local` (it is git-ignored) with:
 ANTHROPIC_API_KEY=your key
 ```
 
+`GET /api/analyze` returns `{ "live": true }` or `{ "live": false }`. The page uses it to show or hide "Run live".
+
 The local server reads `.env.local`, serves the page with the same headers as `vercel.json`, and runs `/api/analyze` the way Vercel does.
 
 Offline checks for the validation, retry and rate limit code (no API calls):
@@ -52,21 +56,26 @@ npm run test:api
 
 | Variable | Required | What it does |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Yes, for live runs | Key for the Anthropic API. Without it, live runs return a friendly "not configured" message and the example still works. |
+| `ANTHROPIC_API_KEY` | For live runs | Key for the Anthropic API (model `claude-haiku-5-5`). With no provider set, live mode is off and the page shows only the example. |
+| `AI_GATEWAY_API_KEY` | Alternative | Calls Claude through Vercel AI Gateway (model `anthropic/claude-haiku-5.5`) instead. |
+| `USE_AI_GATEWAY` | Alternative | Set to `1` to use Vercel AI Gateway with the project's own OIDC token, so no key is needed. Claude models need purchased gateway credit; the gateway's free tier does not include them. |
+| `LIVE_MODE` | No | Set to `off` to switch live runs off even when a key is set. |
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for the rate limit. |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Alternative | Set automatically if you add Upstash through the Vercel Marketplace. Used when the two variables above are missing. |
-| `DAILY_RUN_LIMIT` | No | Cap on live runs per day across all visitors. Default 200. |
+| `DAILY_RUN_LIMIT` | No | Cap on live runs per day across all visitors. Default 50. |
 
 **Rate limit.** Each visitor gets 5 live runs per hour. IP addresses are hashed before they are stored. With the two Upstash variables set, the limit is shared across all server instances. Without them, the function falls back to an in-memory counter. That counter resets when an instance restarts and is not shared between instances, so it only slows down casual misuse. Set up Upstash (the free tier is enough) before you share the link widely. The response header `X-RateLimit-Store` shows which store is active.
 
-**Spending limit.** Set a monthly spending limit for the API key in the Anthropic Console. The rate limit protects against casual misuse, not against a determined attacker.
+**Spending limit.** Before switching live mode on, set a monthly spending limit in the Anthropic Console (or a budget in Vercel AI Gateway) and leave auto-reload off. One run is three Claude Haiku 5.5 calls and costs well under 1 cent. The rate limit protects against casual misuse, not against a determined attacker. When prepaid credit runs out, live runs stop with a friendly message and the page offers the example.
 
 ## Example mode
 
-"Run the example" plays back `data/example-result.json`. That file comes from a real run of the same pipeline on the example notes in `data/example-notes.txt`. It was then checked by hand. Any hand edits are listed in `meta.hand_edits`.
+"Run the example" plays back `data/example-result.json` over about 6 seconds.
 
-To make a new example:
+How the saved example was made: the public demo has no paid API access, so the example was not produced by an API call. Claude (Opus 5.5, in Claude Code) wrote the three answers from the same three system prompts and user messages that live mode sends, in the same order, each step using the validated output of the step before. The answers then went through the same validators as live answers (`api/_lib/validate.js`), and were read by hand. The unedited answers are in `data/example-result.raw.json`. No hand edits were needed (`meta.hand_edits` is empty). The page says this in one line next to the result.
+
+To make a new example with a live run:
 
 ```bash
 # with ANTHROPIC_API_KEY in your shell or in .env.local

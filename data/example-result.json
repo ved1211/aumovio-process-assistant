@@ -1,83 +1,482 @@
 {
-  "meta": { "placeholder": true, "source": "PLACEHOLDER for local UI testing. Replace with a real run before deploying." },
+  "meta": {
+    "model": "claude-opus-5-5",
+    "provider": "claude-code",
+    "source": "Written by Claude (Opus 5.5) in Claude Code from the same three system prompts and user messages as live mode, then passed through the same validators. No live API run, because live mode is switched off in the public demo.",
+    "generated_at": "2026-12-03T16:06:40.760Z",
+    "attempts": {
+      "analysis": 1,
+      "solution": 1,
+      "next_steps": 1
+    },
+    "hand_edits": []
+  },
   "analysis": {
     "process_name": "Intern onboarding",
-    "summary": "A manager emails HR, and HR passes the details to IT and Facilities by separate emails. Nobody sees one status, so people ask by email.",
-    "actors": ["Hiring manager", "HR", "IT", "Facilities", "New intern"],
+    "summary": "A hiring manager emails HR, who copies the details into Excel and emails IT and Facilities separately. Nobody sees one status, so people ask by email and interns often start without a badge or an account.",
+    "actors": [
+      "Hiring manager",
+      "HR",
+      "IT",
+      "Facilities",
+      "New intern"
+    ],
     "steps": [
-      { "id": "S1", "actor": "Hiring manager", "action": "Emails HR intern name and start date", "tool_today": "Email", "order": 1, "after": [] },
-      { "id": "S2", "actor": "HR", "action": "Copies details into onboarding Excel", "tool_today": "Excel", "order": 2, "after": ["S1"] },
-      { "id": "S3", "actor": "HR", "action": "Emails IT and facilities separately", "tool_today": "Email", "order": 3, "after": ["S2"] },
-      { "id": "S4", "actor": "HR", "action": "Sends contract by post or email", "tool_today": "Post, email", "order": 4, "after": ["S2"] },
-      { "id": "S5", "actor": "IT", "action": "Asks back for cost centre and software", "tool_today": "Email", "order": 4, "after": ["S3"] },
-      { "id": "S6", "actor": "Facilities", "action": "Prepares the access badge", "tool_today": "None", "order": 4, "after": ["S3"] },
-      { "id": "S7", "actor": "IT", "action": "Orders and sets up the laptop", "tool_today": "Own list", "order": 5, "after": ["S5"] },
-      { "id": "S8", "actor": "Hiring manager", "action": "Prepares first tasks in Word", "tool_today": "Word", "order": 5, "after": ["S1"] },
-      { "id": "S9", "actor": "HR", "action": "Answers is everything ready emails", "tool_today": "Email", "order": 6, "after": ["S7", "S6"] },
-      { "id": "S10", "actor": "New intern", "action": "Waits at the gate on day one", "tool_today": "None", "order": 7, "after": ["S9"] },
-      { "id": "S11", "actor": "IT", "action": "Creates the missing account after a call", "tool_today": "Phone", "order": 8, "after": ["S10"] }
+      {
+        "id": "S1",
+        "actor": "Hiring manager",
+        "action": "Emails HR intern name and start date",
+        "tool_today": "Email",
+        "order": 1,
+        "after": []
+      },
+      {
+        "id": "S2",
+        "actor": "HR",
+        "action": "Copies details into onboarding Excel",
+        "tool_today": "Excel",
+        "order": 2,
+        "after": [
+          "S1"
+        ]
+      },
+      {
+        "id": "S3",
+        "actor": "HR",
+        "action": "Emails IT and Facilities separately",
+        "tool_today": "Email",
+        "order": 3,
+        "after": [
+          "S2"
+        ]
+      },
+      {
+        "id": "S4",
+        "actor": "HR",
+        "action": "Sends contract by post or email",
+        "tool_today": "Post, email",
+        "order": 4,
+        "after": [
+          "S3"
+        ]
+      },
+      {
+        "id": "S5",
+        "actor": "IT",
+        "action": "Asks back for cost centre and software",
+        "tool_today": "Email",
+        "order": 4,
+        "after": [
+          "S3"
+        ]
+      },
+      {
+        "id": "S6",
+        "actor": "Facilities",
+        "action": "Prepares the access badge",
+        "tool_today": "Not stated",
+        "order": 4,
+        "after": [
+          "S3"
+        ]
+      },
+      {
+        "id": "S7",
+        "actor": "Hiring manager",
+        "action": "Prepares first tasks in Word",
+        "tool_today": "Word",
+        "order": 5,
+        "after": [
+          "S1"
+        ]
+      },
+      {
+        "id": "S8",
+        "actor": "HR",
+        "action": "Answers status emails and chases IT",
+        "tool_today": "Email",
+        "order": 5,
+        "after": [
+          "S4"
+        ]
+      },
+      {
+        "id": "S9",
+        "actor": "IT",
+        "action": "Orders and sets up the laptop",
+        "tool_today": "Own list",
+        "order": 5,
+        "after": [
+          "S5"
+        ]
+      },
+      {
+        "id": "S10",
+        "actor": "New intern",
+        "action": "Waits at the gate for a badge",
+        "tool_today": "None",
+        "order": 6,
+        "after": [
+          "S6",
+          "S9"
+        ]
+      },
+      {
+        "id": "S11",
+        "actor": "IT",
+        "action": "Creates the missing account after a call",
+        "tool_today": "Phone",
+        "order": 7,
+        "after": [
+          "S10"
+        ]
+      }
     ],
     "pain_points": [
-      { "id": "P1", "step_id": "S3", "description": "HR sends the same details to IT and Facilities by hand.", "impact": "medium", "evidence_quote": "email IT and facilities separately", "source": "Interview 1, HR Business Partner" },
-      { "id": "P2", "step_id": "S5", "description": "Requests arrive in different formats, so IT has to ask back.", "impact": "high", "evidence_quote": "we have to ask back", "source": "Interview 2, IT Service" },
-      { "id": "P3", "step_id": "S7", "description": "The laptop needs ten working days, but IT hears late.", "impact": "high", "evidence_quote": "A laptop needs about ten working days to order and set up", "source": "Interview 2, IT Service" },
-      { "id": "P4", "step_id": "S9", "description": "Nobody sees one status, so people ask by email.", "impact": "high", "evidence_quote": "I spend a lot of time answering 'is everything ready?' emails", "source": "Interview 1, HR Business Partner" },
-      { "id": "P5", "step_id": "S10", "description": "The badge is late and the intern waits at the gate.", "impact": "high", "evidence_quote": "the intern waits at the gate on the first morning", "source": "Interview 3, Hiring Manager" },
-      { "id": "P6", "step_id": "S11", "description": "The intern has no account on day one.", "impact": "medium", "evidence_quote": "the intern has no account yet", "source": "Interview 2, IT Service" }
+      {
+        "id": "P1",
+        "step_id": "S1",
+        "description": "After the first email the manager cannot see what is done and what is missing, so they wait and ask.",
+        "impact": "medium",
+        "evidence_quote": "I do not see what is done and what is missing",
+        "source": "Interview 3, Hiring Manager",
+        "quote_found": true
+      },
+      {
+        "id": "P2",
+        "step_id": "S3",
+        "description": "HR passes the same details to IT and Facilities by hand, and every date change has to be passed on again.",
+        "impact": "medium",
+        "evidence_quote": "If the start date changes, I have to remember to tell everyone again",
+        "source": "Interview 1, HR Business Partner",
+        "quote_found": true
+      },
+      {
+        "id": "P3",
+        "step_id": "S5",
+        "description": "Requests arrive in different formats, so IT has to ask back for missing details.",
+        "impact": "medium",
+        "evidence_quote": "details like cost centre or required software are often missing",
+        "source": "Interview 2, IT Service",
+        "quote_found": true
+      },
+      {
+        "id": "P4",
+        "step_id": "S8",
+        "description": "Nobody sees one shared status, so HR spends a lot of time on status emails.",
+        "impact": "high",
+        "evidence_quote": "I spend a lot of time answering 'is everything ready?' emails",
+        "source": "Interview 1, HR Business Partner",
+        "quote_found": true
+      },
+      {
+        "id": "P5",
+        "step_id": "S9",
+        "description": "IT often hears about a new intern later than the ten working days a laptop needs.",
+        "impact": "high",
+        "evidence_quote": "We usually hear about a new intern one or two weeks before the start",
+        "source": "Interview 2, IT Service",
+        "quote_found": true
+      },
+      {
+        "id": "P6",
+        "step_id": "S10",
+        "description": "The badge is often late, so the intern starts the first day waiting at the gate.",
+        "impact": "high",
+        "evidence_quote": "the intern waits at the gate on the first morning",
+        "source": "Interview 3, Hiring Manager",
+        "quote_found": true
+      },
+      {
+        "id": "P7",
+        "step_id": "S11",
+        "description": "The intern often has no account on day one, and IT only finds out from a call.",
+        "impact": "high",
+        "evidence_quote": "we often get a call because the intern has no account yet",
+        "source": "Interview 2, IT Service",
+        "quote_found": true
+      }
     ],
     "follow_up_questions": [
-      { "to": "HR", "question": "How many interns and new hires start per year at this site?" },
-      { "to": "IT Service", "question": "Which details do you need in every laptop request?" },
-      { "to": "Facilities", "question": "How many days before the start do you need the badge request?" },
-      { "to": "Hiring manager", "question": "Which reminders would you want, and when?" }
+      {
+        "to": "HR",
+        "question": "How many interns and new hires start per year at this site, and how often does a start date change?"
+      },
+      {
+        "to": "IT",
+        "question": "Which details must every laptop and account request contain, and what is the latest date you can receive it?"
+      },
+      {
+        "to": "Facilities",
+        "question": "How many working days before the start do you need a badge request, and who has to approve it?"
+      },
+      {
+        "to": "Hiring manager",
+        "question": "Which reminders would help you, and how many days before the start date?"
+      },
+      {
+        "to": "HR",
+        "question": "When is a contract sent by post instead of email, and who decides?"
+      }
     ]
   },
   "solution": {
     "improvements": [
-      { "id": "I1", "title": "One request form with required fields", "what_changes": "The manager fills in one form with start date, cost centre and software.", "tool": "Microsoft Forms", "pain_points_solved": ["P1", "P2"], "reach": 40, "impact": 2, "confidence": 0.8, "effort": 1, "rice_score": 64 },
-      { "id": "I2", "title": "SharePoint list as the single record", "what_changes": "Every onboarding has one record with a status everyone can see.", "tool": "SharePoint list", "pain_points_solved": ["P4"], "reach": 40, "impact": 2, "confidence": 0.8, "effort": 1, "rice_score": 64 },
-      { "id": "I3", "title": "Parallel tasks with deadlines", "what_changes": "A flow creates tasks for HR, IT and Facilities, counted back from the start date.", "tool": "Power Automate", "pain_points_solved": ["P3", "P5", "P6"], "reach": 40, "impact": 3, "confidence": 0.8, "effort": 3, "rice_score": 32 },
-      { "id": "I4", "title": "Teams alerts only when action is needed", "what_changes": "People get a Teams message only when a task is due or late.", "tool": "Teams", "pain_points_solved": ["P4"], "reach": 40, "impact": 1, "confidence": 0.8, "effort": 1, "rice_score": 32 },
-      { "id": "I5", "title": "Copilot drafts the welcome email", "what_changes": "Copilot drafts the welcome email and first-week checklist. The manager reviews and sends.", "tool": "Microsoft 365 Copilot", "pain_points_solved": [], "reach": 40, "impact": 0.5, "confidence": 0.8, "effort": 0.5, "rice_score": 32 }
+      {
+        "id": "I1",
+        "title": "One onboarding request form with required fields",
+        "what_changes": "The hiring manager fills in one form with start date, cost centre, software and equipment. Required fields stop incomplete requests.",
+        "tool": "Microsoft Forms",
+        "pain_points_solved": [
+          "P3"
+        ],
+        "reach": 40,
+        "impact": 2,
+        "confidence": 0.8,
+        "effort": 0.5,
+        "rice_score": 128
+      },
+      {
+        "id": "I2",
+        "title": "One SharePoint list as the shared record",
+        "what_changes": "Every onboarding gets one record with a status for contract, laptop, account and badge. Everyone involved sees the same status.",
+        "tool": "SharePoint list",
+        "pain_points_solved": [
+          "P1",
+          "P4"
+        ],
+        "reach": 40,
+        "impact": 2,
+        "confidence": 0.8,
+        "effort": 1,
+        "rice_score": 64
+      },
+      {
+        "id": "I3",
+        "title": "Parallel tasks with deadlines from start date",
+        "what_changes": "A flow creates tasks for HR, IT and Facilities as soon as the form is sent, with deadlines counted back from the start date. If the start date changes, the flow moves the deadlines.",
+        "tool": "Power Automate",
+        "pain_points_solved": [
+          "P2",
+          "P5",
+          "P6",
+          "P7"
+        ],
+        "reach": 40,
+        "impact": 3,
+        "confidence": 0.8,
+        "effort": 2,
+        "rice_score": 48
+      },
+      {
+        "id": "I4",
+        "title": "Teams alerts only when action is needed",
+        "what_changes": "People get a Teams message only when a task is due or late. A status tab in Teams shows the SharePoint list.",
+        "tool": "Teams",
+        "pain_points_solved": [
+          "P1",
+          "P4"
+        ],
+        "reach": 40,
+        "impact": 1,
+        "confidence": 0.8,
+        "effort": 1,
+        "rice_score": 32
+      },
+      {
+        "id": "I5",
+        "title": "Copilot drafts the welcome email",
+        "what_changes": "Copilot drafts the welcome email and the first-week checklist from the request. The hiring manager reviews and sends them.",
+        "tool": "Microsoft 365 Copilot",
+        "pain_points_solved": [],
+        "reach": 40,
+        "impact": 0.5,
+        "confidence": 0.5,
+        "effort": 0.5,
+        "rice_score": 20
+      }
+    ],
+    "proposed_actors": [
+      "Hiring manager",
+      "Automated flow",
+      "HR",
+      "IT",
+      "Facilities",
+      "New intern"
     ],
     "proposed_steps": [
-      { "id": "S1", "actor": "Hiring manager", "action": "Submits one onboarding request form", "tool": "Microsoft Forms", "order": 1, "after": [] },
-      { "id": "S2", "actor": "Automated flow", "action": "Creates the onboarding record", "tool": "SharePoint list", "order": 2, "after": ["S1"] },
-      { "id": "S3", "actor": "Automated flow", "action": "Creates tasks with deadlines from start date", "tool": "Power Automate", "order": 3, "after": ["S2"] },
-      { "id": "S4", "actor": "HR", "action": "Sends contract and confirms in the list", "tool": "SharePoint list", "order": 4, "after": ["S3"] },
-      { "id": "S5", "actor": "IT", "action": "Prepares laptop and accounts", "tool": "Teams task", "order": 4, "after": ["S3"] },
-      { "id": "S6", "actor": "Facilities", "action": "Prepares badge before day one", "tool": "Teams task", "order": 4, "after": ["S3"] },
-      { "id": "S7", "actor": "Hiring manager", "action": "Reviews Copilot draft of first week", "tool": "Microsoft 365 Copilot", "order": 4, "after": ["S3"] },
-      { "id": "S8", "actor": "New intern", "action": "Starts with laptop, account and badge", "tool": "None", "order": 5, "after": ["S4", "S5", "S6", "S7"] }
+      {
+        "id": "S1",
+        "actor": "Hiring manager",
+        "action": "Fills in one onboarding request form",
+        "tool": "Microsoft Forms",
+        "order": 1,
+        "after": []
+      },
+      {
+        "id": "S2",
+        "actor": "Automated flow",
+        "action": "Creates record and tasks with deadlines",
+        "tool": "Power Automate",
+        "order": 2,
+        "after": [
+          "S1"
+        ]
+      },
+      {
+        "id": "S6",
+        "actor": "Hiring manager",
+        "action": "Reviews Copilot draft of welcome email",
+        "tool": "Microsoft 365 Copilot",
+        "order": 3,
+        "after": [
+          "S2"
+        ]
+      },
+      {
+        "id": "S3",
+        "actor": "HR",
+        "action": "Checks the request and sends the contract",
+        "tool": "SharePoint list",
+        "order": 3,
+        "after": [
+          "S2"
+        ]
+      },
+      {
+        "id": "S4",
+        "actor": "IT",
+        "action": "Prepares laptop and account by deadline",
+        "tool": "Teams",
+        "order": 3,
+        "after": [
+          "S2"
+        ]
+      },
+      {
+        "id": "S5",
+        "actor": "Facilities",
+        "action": "Prepares the badge by the deadline",
+        "tool": "Teams",
+        "order": 3,
+        "after": [
+          "S2"
+        ]
+      },
+      {
+        "id": "S7",
+        "actor": "Automated flow",
+        "action": "Sends a reminder only when overdue",
+        "tool": "Teams",
+        "order": 4,
+        "after": [
+          "S3",
+          "S4",
+          "S5"
+        ]
+      },
+      {
+        "id": "S8",
+        "actor": "New intern",
+        "action": "Starts with laptop, account and badge",
+        "tool": "None",
+        "order": 5,
+        "after": [
+          "S4",
+          "S5",
+          "S6"
+        ]
+      }
     ],
-    "estimates": { "manual_emails_today": 24, "manual_emails_proposed": 3, "basis": "Placeholder estimate." },
-    "assumptions": ["40 onboardings per year at this site."]
+    "estimates": {
+      "manual_emails_today": 14,
+      "manual_emails_proposed": 2,
+      "basis": "Counted from the notes: 3 request emails, about 2 ask-backs, 1 contract email and about 8 status questions, answers and chasers. Afterwards only the contract and the welcome email are written by hand."
+    },
+    "assumptions": [
+      "About 40 interns and new hires start per year at this site.",
+      "Everyone involved already uses Microsoft 365 with Forms, SharePoint, Power Automate and Teams.",
+      "Hiring managers have Microsoft 365 Copilot licences."
+    ]
   },
   "next_steps": {
     "workshop": {
-      "title": "Onboarding without the email chase",
-      "goal": "Agree on one future onboarding process and who owns each part.",
-      "participants": ["Hiring manager", "HR Business Partner", "IT Service", "Facilities"],
+      "title": "Intern onboarding without the email chase",
+      "goal": "Agree on one future onboarding process and name an owner for each change.",
+      "participants": [
+        "Hiring manager",
+        "HR Business Partner",
+        "IT Service",
+        "Facilities",
+        "Facilitator from Digital Projects"
+      ],
       "agenda": [
-        { "minutes": 10, "title": "Warm-up", "activity": "Each person names their worst onboarding moment.", "output": "A shared starting point." },
-        { "minutes": 20, "title": "Map today's process together", "activity": "Walk the map step by step and correct it.", "output": "A checked map of today." },
-        { "minutes": 10, "title": "Dot-vote the biggest pain points", "activity": "Everyone places three dots.", "output": "Top three pain points." },
-        { "minutes": 30, "title": "Design the future process", "activity": "Sketch the form, the list and the tasks.", "output": "A first future process." },
-        { "minutes": 15, "title": "Agree owners and next steps", "activity": "Name one owner per change and a date.", "output": "Owners and dates." },
-        { "minutes": 5, "title": "Close", "activity": "Quick round: what is still unclear?", "output": "Open questions." }
+        {
+          "minutes": 10,
+          "title": "Warm-up",
+          "activity": "Each person names the worst onboarding moment of the last year in one sentence.",
+          "output": "A shared picture of why the topic matters."
+        },
+        {
+          "minutes": 20,
+          "title": "Map today's process together",
+          "activity": "Walk through the printed map step by step. Correct steps, tools and timings that are wrong or missing.",
+          "output": "A checked map of today's process."
+        },
+        {
+          "minutes": 10,
+          "title": "Dot-vote the biggest pain points",
+          "activity": "Everyone gets three dots and places them on the pain points that hurt most.",
+          "output": "The top three pain points, in order."
+        },
+        {
+          "minutes": 30,
+          "title": "Design the future process",
+          "activity": "Sketch the request form fields, the shared list columns and the task deadlines for the top pain points.",
+          "output": "A first version of the future process and the form fields."
+        },
+        {
+          "minutes": 15,
+          "title": "Agree owners and next steps",
+          "activity": "Name one owner and a date for each change, and choose the pilot department.",
+          "output": "An owner list with dates and a pilot department."
+        },
+        {
+          "minutes": 5,
+          "title": "Short close",
+          "activity": "Each person names one open question or concern.",
+          "output": "A list of open questions for follow-up."
+        }
       ]
     },
     "summary": {
-      "headline": "One form, one status and timely tasks get interns ready on day one.",
-      "problem": "Onboarding runs on emails and separate lists. Interns often start without a badge or an account.",
-      "solution": "One request form feeds a SharePoint list. Power Automate gives HR, IT and Facilities tasks with deadlines.",
-      "pilot_plan": ["Start with one department.", "Run two short training sessions.", "Collect feedback after 2 weeks.", "Then roll out to all departments."],
-      "success_measures": [
-        { "measure": "Share of interns fully set up on day one", "today": "To be measured", "target": "90%" },
-        { "measure": "Manual emails per onboarding", "today": "About 24", "target": "3 or fewer" },
-        { "measure": "Lead time from hiring decision to ready workplace", "today": "To be measured", "target": "10 working days" }
+      "headline": "One form, one shared status and timed tasks get interns ready on day one.",
+      "problem": "Onboarding runs on separate emails and lists, so nobody sees one status. IT often hears too late for the ten working days a laptop needs, and interns start without a badge or an account.",
+      "solution": "One request form feeds a shared SharePoint list. Power Automate gives HR, IT and Facilities tasks with deadlines and sends reminders only when something is late.",
+      "pilot_plan": [
+        "Start with one department for the next intern intake.",
+        "Run two short training sessions for managers, HR, IT and Facilities.",
+        "Collect feedback after 2 weeks and fix the form and the flow.",
+        "Then roll out to all departments at the site."
       ],
-      "decision_needed": "Approve a pilot in one department."
+      "success_measures": [
+        {
+          "measure": "Share of interns fully set up on day one",
+          "today": "To be measured",
+          "target": "90%"
+        },
+        {
+          "measure": "Manual emails per onboarding",
+          "today": "About 14 (estimated)",
+          "target": "2"
+        },
+        {
+          "measure": "Lead time from hiring decision to ready workplace",
+          "today": "To be measured",
+          "target": "Ready 2 working days before the start"
+        }
+      ],
+      "decision_needed": "Approve a pilot in one department for the next intern intake, with about 5 person-weeks of build effort."
     },
     "works_council_note": "Tools that could be used to monitor employee performance need early involvement of the works council (Betriebsrat) and data protection."
   }

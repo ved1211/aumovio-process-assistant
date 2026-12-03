@@ -5,6 +5,7 @@
 
 import { runPipeline, MAX_CHARS, StageError } from './_lib/pipeline.js';
 import { checkRateLimit } from './_lib/ratelimit.js';
+import { resolveProvider, createClient } from './_lib/provider.js';
 
 const MESSAGES = {
   rate_limited: 'You have reached the limit of 5 live runs per hour. Try the example in the meantime.',
@@ -41,9 +42,15 @@ function sameOrigin(request) {
   }
 }
 
+// GET /api/analyze tells the page whether live runs are switched on.
+export function GET(request) {
+  return json(200, { live: Boolean(resolveProvider(request)) });
+}
+
 export async function POST(request) {
   if (!sameOrigin(request)) return json(403, { error: 'forbidden', message: MESSAGES.forbidden });
-  if (!process.env.ANTHROPIC_API_KEY) return json(503, { error: 'not_configured', message: MESSAGES.not_configured });
+  const provider = resolveProvider(request);
+  if (!provider) return json(503, { error: 'not_configured', message: MESSAGES.not_configured });
 
   const length = Number(request.headers.get('content-length') || 0);
   if (length > 32_000) return tooLong(length);
@@ -77,7 +84,13 @@ export async function POST(request) {
         }
       };
       try {
-        await runPipeline(notes, { onEvent: send, signal: request.signal });
+        await runPipeline(notes, {
+          onEvent: send,
+          signal: request.signal,
+          client: createClient(provider),
+          model: provider.model,
+          provider: provider.kind,
+        });
       } catch (err) {
         const e = err instanceof StageError ? err : new StageError('upstream', null, 'Something went wrong on the server.');
         if (!(err instanceof StageError)) console.error('analyze: unexpected error', err);

@@ -12,8 +12,9 @@ import {
   nextStepsUserMessage,
 } from './prompts.js';
 import { validateAnalysis, validateSolution, validateNextSteps } from './validate.js';
+import { DIRECT_MODEL } from './provider.js';
 
-export const MODEL = 'claude-haiku-5-5';
+export const MODEL = DIRECT_MODEL;
 export const MAX_CHARS = 4000;
 const CALL_TIMEOUT_MS = 26_000;
 
@@ -29,6 +30,7 @@ const FRIENDLY = {
   invalid_json: 'The AI answer did not have the expected structure, even after a retry.',
   timeout: 'The AI took too long to answer.',
   busy: 'The AI service is busy right now.',
+  budget: 'The live demo has used up its AI budget for now.',
   refusal: 'The AI declined to process these notes.',
   config: 'Live mode is not set up correctly on the server.',
   upstream: 'The AI service returned an error.',
@@ -39,6 +41,7 @@ function mapSdkError(err, stage) {
   if (err instanceof StageError) return err;
   if (err instanceof Anthropic.APIUserAbortError) return new StageError('aborted', stage, FRIENDLY.aborted);
   if (err instanceof Anthropic.APIConnectionTimeoutError) return new StageError('timeout', stage, FRIENDLY.timeout);
+  if (err instanceof Anthropic.APIError && err.status === 402) return new StageError('budget', stage, FRIENDLY.budget);
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
     return new StageError('config', stage, FRIENDLY.config);
   }
@@ -50,7 +53,7 @@ function mapSdkError(err, stage) {
   return new StageError('upstream', stage, FRIENDLY.upstream);
 }
 
-async function callStage(client, stage, userMessage, validate, context, { signal, onEvent }) {
+async function callStage(client, stage, userMessage, validate, context, { signal, onEvent, model }) {
   let problems = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     if (attempt === 2) onEvent({ type: 'stage', stage, status: 'retrying' });
@@ -63,7 +66,7 @@ async function callStage(client, stage, userMessage, validate, context, { signal
     try {
       response = await client.messages.create(
         {
-          model: MODEL,
+          model,
           max_tokens: 12000,
           system: SYSTEM_PROMPTS[stage],
           messages: [{ role: 'user', content }],
@@ -111,28 +114,29 @@ async function callStage(client, stage, userMessage, validate, context, { signal
  *   { type: 'done', meta }
  * Throws StageError on failure.
  */
-export async function runPipeline(notes, { onEvent = () => {}, signal, client } = {}) {
+export async function runPipeline(notes, { onEvent = () => {}, signal, client, model = MODEL, provider = 'anthropic' } = {}) {
   client ??= new Anthropic({ maxRetries: 1 });
+  const opts = { signal, onEvent, model };
   const started = Date.now();
   const attempts = {};
 
   onEvent({ type: 'stage', stage: 'analysis', status: 'running' });
-  const a = await callStage(client, 'analysis', analysisUserMessage(notes), validateAnalysis, { notes }, { signal, onEvent });
+  const a = await callStage(client, 'analysis', analysisUserMessage(notes), validateAnalysis, { notes }, opts);
   attempts.analysis = a.attempts;
   onEvent({ type: 'result', stage: 'analysis', data: a.value });
 
   onEvent({ type: 'stage', stage: 'solution', status: 'running' });
-  const s = await callStage(client, 'solution', solutionUserMessage(notes, a.value), validateSolution, { analysis: a.value }, { signal, onEvent });
+  const s = await callStage(client, 'solution', solutionUserMessage(notes, a.value), validateSolution, { analysis: a.value }, opts);
   attempts.solution = s.attempts;
   onEvent({ type: 'result', stage: 'solution', data: s.value });
 
   onEvent({ type: 'stage', stage: 'next_steps', status: 'running' });
-  const n = await callStage(client, 'next_steps', nextStepsUserMessage(notes, a.value, s.value), validateNextSteps, {}, { signal, onEvent });
+  const n = await callStage(client, 'next_steps', nextStepsUserMessage(notes, a.value, s.value), validateNextSteps, {}, opts);
   attempts.next_steps = n.attempts;
   n.value.works_council_note = WORKS_COUNCIL_LINE;
   onEvent({ type: 'result', stage: 'next_steps', data: n.value });
 
-  const meta = { model: MODEL, generated_at: new Date().toISOString(), duration_ms: Date.now() - started, attempts };
+  const meta = { model, provider, generated_at: new Date().toISOString(), duration_ms: Date.now() - started, attempts };
   onEvent({ type: 'done', meta });
   return { analysis: a.value, solution: s.value, next_steps: n.value, meta };
 }
