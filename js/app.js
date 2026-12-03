@@ -5,6 +5,7 @@
 
 import { initGlass } from './glass.js';
 import { Swimlane, countHandoffs } from './swimlane.js';
+import { openAllForPrint, restoreAfterPrint } from './more.js';
 
 const MAX_CHARS = 4000;
 const STEP_TIMEOUT_MS = 30_000;
@@ -45,6 +46,41 @@ function el(tag, attrs = {}, ...children) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const fmt = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const firstSentence = (text) => (String(text).match(/^.*?[.!?](?=\s|$)/) || [String(text)])[0];
+// "What changes" has one or two sentences; the last one usually says what it achieves.
+const effectLine = (text) => {
+  const parts = String(text).match(/[^.!?]+[.!?]+(?=\s|$)/g) || [String(text)];
+  return parts[parts.length - 1].trim();
+};
+const IMPACT_ORDER = { high: 0, medium: 1, low: 2 };
+
+// Quotes on the short cards stay at 15 words or fewer (the checks already ask for 4 to 15).
+function shortQuote(quote, max = 15) {
+  const words = String(quote).trim().split(/\s+/);
+  return words.length <= max ? words.join(' ') : `${words.slice(0, max).join(' ')} …`;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function chevron() {
+  const svgEl = document.createElementNS(SVG_NS, 'svg');
+  svgEl.setAttribute('class', 'more-chev');
+  svgEl.setAttribute('viewBox', '0 0 16 16');
+  svgEl.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M3.5 6l4.5 4.5L12.5 6');
+  svgEl.append(path);
+  return svgEl;
+}
+
+// A collapsible section. The label reads "Show ..." when closed and "Hide ..." when open.
+function more(label, ...children) {
+  return el('details', { class: 'more' },
+    el('summary', {},
+      el('span', { class: 'more-show', text: label }),
+      el('span', { class: 'more-hide', text: label.replace(/^Show\b/, 'Hide') }),
+      chevron()),
+    el('div', { class: 'more-body' }, ...children));
+}
 
 // ---------- elements ----------
 const notesEl = $('#notes');
@@ -152,13 +188,18 @@ function resetRunPanel(mode) {
   STAGES.forEach((s) => setRunStep(s, 'waiting', 'Waiting'));
   $('#run-result').dataset.ready = 'false';
   $('#run-top').replaceChildren(el('span', { class: 'run-placeholder', text: 'Appears after step 3' }));
-  ['#run-pains', '#run-handoffs', '#run-emails'].forEach((id) => ($(id).textContent = '-'));
+  ['#run-pains', '#run-handoffs', '#run-emails'].forEach((id) => $(id).replaceChildren(...pending()));
 }
 
+// Placeholder for a number that is still being worked out: a quiet bar, never a dash.
+const pending = () => [el('span', { class: 'run-wait', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: 'Pending' })];
+
+// The source line lives in the run card. The steps section repeats it only for live runs.
 function setStatus(text, mode) {
-  statusEl.textContent = text;
-  statusEl.dataset.mode = mode;
   runSource.textContent = text;
+  runSource.dataset.mode = mode;
+  statusEl.textContent = mode === 'live' ? text : '';
+  statusEl.dataset.mode = mode;
 }
 
 // ---------- step output states ----------
@@ -199,11 +240,53 @@ function resetOutputs() {
 }
 
 // ---------- rendering: step 2 ----------
+function painQuote(p, short) {
+  if (!p.evidence_quote) return null;
+  return el('figure', { class: 'quote' },
+    el('blockquote', {}, el('p', { text: `“${short ? shortQuote(p.evidence_quote) : p.evidence_quote}”` })),
+    p.source ? el('figcaption', { text: p.source }) : null);
+}
+
+function painNumber(p) {
+  return p.id.replace(/^P/, '');
+}
+
+// Short card: number, one line and the quote.
+function painCard(p) {
+  const num = painNumber(p);
+  return el('li', { class: 'pain pain-card' },
+    el('span', { class: 'pain-dot', 'aria-hidden': 'true', text: num }),
+    el('div', {},
+      el('p', { class: 'pain-desc' }, el('span', { class: 'sr-only', text: `Pain point ${num}: ` }), p.description),
+      painQuote(p, true)));
+}
+
+// Full entry: also the impact and the step where it happens.
+function painItem(p, stepById) {
+  const num = painNumber(p);
+  const step = stepById.get(p.step_id);
+  return el('li', { class: 'pain' },
+    el('span', { class: 'pain-dot', 'aria-hidden': 'true', text: num }),
+    el('div', {},
+      el('p', { class: 'pain-desc' }, el('span', { class: 'sr-only', text: `Pain point ${num}: ` }), p.description),
+      el('p', { class: 'pain-meta' },
+        el('span', { class: `chip chip-${p.impact}`, text: `${p.impact[0].toUpperCase()}${p.impact.slice(1)} impact` }),
+        step ? el('span', { text: `At: ${step.actor}, ${step.action.toLowerCase()}` }) : null),
+      painQuote(p, false)));
+}
+
 function renderAnalysis(a, { animate = true } = {}) {
   const out = outputs.analysis;
   const stepById = new Map(a.steps.map((s) => [s.id, s]));
   const host = el('div', { class: 'diagram' });
   const cls = (n) => (animate ? `reveal reveal-${n}` : '');
+  // Top 3 by impact; ties keep the order of the process.
+  const ranked = a.pain_points
+    .map((p, i) => ({ p, i }))
+    .sort((x, y) => (IMPACT_ORDER[x.p.impact] ?? 3) - (IMPACT_ORDER[y.p.impact] ?? 3) || x.i - y.i)
+    .map((x) => x.p);
+  const top = ranked.slice(0, 3);
+  const rest = a.pain_points.filter((p) => !top.includes(p));
 
   out.dataset.state = 'done';
   out.replaceChildren(
@@ -216,36 +299,24 @@ function renderAnalysis(a, { animate = true } = {}) {
           el('span', {}, el('span', { class: 'legend-box' }), 'Step and tool used today'),
           el('span', {}, el('span', { class: 'legend-dot' }), 'Pain point'))),
       host),
-    el('div', { class: `grid-2 ${cls(2)}` },
-      el('section', { class: 'panel', 'aria-labelledby': 'pain-title' },
-        el('h4', { class: 'panel-title', id: 'pain-title', text: `${a.pain_points.length} pain points, with evidence` }),
-        el('ol', { class: 'pain-list', style: null },
-          a.pain_points.map((p) => {
-            const num = p.id.replace(/^P/, '');
-            const step = stepById.get(p.step_id);
-            return el('li', { class: 'pain' },
-              el('span', { class: 'pain-dot', 'aria-hidden': 'true', text: num }),
-              el('div', {},
-                el('p', { class: 'pain-desc' }, el('span', { class: 'sr-only', text: `Pain point ${num}: ` }), p.description),
-                el('p', { class: 'pain-meta' },
-                  el('span', { class: `chip chip-${p.impact}`, text: `${p.impact[0].toUpperCase()}${p.impact.slice(1)} impact` }),
-                  step ? el('span', { text: `At: ${step.actor}, ${step.action.toLowerCase()}` }) : null),
-                p.evidence_quote
-                  ? el('figure', { class: 'quote' },
-                      el('blockquote', {}, el('p', { text: `“${p.evidence_quote}”` })),
-                      p.source ? el('figcaption', { text: p.source }) : null)
-                  : null));
-          }))),
-      el('section', { class: 'panel', 'aria-labelledby': 'q-title' },
-        el('h4', { class: 'panel-title', id: 'q-title', text: 'Follow-up questions for the next interview' }),
-        el('p', { class: 'panel-sub', text: 'Gaps in the notes that I would close before designing anything.' }),
-        el('ol', { class: 'q-list', style: null },
-          a.follow_up_questions.map((q) =>
-            el('li', { class: 'q-item' },
-              el('div', {},
-                q.to ? el('p', { class: 'q-to', text: `Ask ${q.to}` }) : null,
-                el('p', { text: q.question }))))),
-        el('p', { class: 'estimated', text: 'Pain point numbers match the coral markers in the map.' })))
+    el('section', { class: `panel ${cls(2)}`, 'aria-labelledby': 'pain-title' },
+      el('h4', { class: 'panel-title', id: 'pain-title', text: rest.length ? `Top ${top.length} pain points` : `${top.length} pain points` }),
+      el('p', { class: 'panel-sub', text: 'Ranked by impact. Numbers match the coral markers in the map.' }),
+      el('ol', { class: 'pain-cards' }, top.map(painCard)),
+      rest.length
+        ? more(`Show all ${a.pain_points.length} pain points`,
+            el('ol', { class: 'pain-list' }, rest.map((p) => painItem(p, stepById))))
+        : null,
+      a.follow_up_questions.length
+        ? more('Show follow-up questions',
+            el('p', { class: 'panel-sub', text: 'Gaps in the notes that I would close before designing anything.' }),
+            el('ol', { class: 'q-list' },
+              a.follow_up_questions.map((q) =>
+                el('li', { class: 'q-item' },
+                  el('div', {},
+                    q.to ? el('p', { class: 'q-to', text: `Ask ${q.to}` }) : null,
+                    el('p', { text: q.question }))))))
+        : null)
   );
 
   state.lanes.today = new Swimlane(host, { caption: `Today's process: ${a.process_name}` });
@@ -353,31 +424,41 @@ function renderSolution(s, a, { animate = true } = {}) {
           el('dl', { class: 'counters' },
             el('div', { class: 'counter' }, el('dt', { text: 'Handoffs' }), el('dd', {}, handoffNum, handoffDelta)),
             el('div', { class: 'counter' }, el('dt', { text: 'Manual emails per onboarding' }), el('dd', {}, emailNum, emailDelta))),
-          el('p', { class: 'estimated', text: `Estimated. A handoff is a point in the map where one person has to pass work to another person. ${s.estimates.basis}` })),
+          el('p', { class: 'estimated', text: 'Estimated. A handoff is a point in the map where one person has to pass work to another person.' })),
         el('div', { class: 'toggle', role: 'group', 'aria-label': 'Show process' }, btnToday, btnProposed)),
       el('div', { class: 'panel-head' }, mapTitle, legend),
       host),
-    el('div', { class: `panel ${cls(2)}` },
-      el('div', { class: 'panel-head' },
-        el('h4', { class: 'panel-title', text: `${s.improvements.length} improvements with Microsoft 365, ranked by RICE` })),
-      el('p', { class: 'rice-formula', text: 'RICE = Reach × Impact × Confidence ÷ Effort. Reach is onboardings per year, Impact runs from 0.25 to 3, Effort is in person-weeks. Scores are calculated in code.' }),
-      el('table', { class: 'rice-table' },
-        el('caption', { class: 'sr-only', text: 'Improvements ranked by RICE score' }),
-        el('thead', {},
-          el('tr', {},
-            el('th', { scope: 'col', text: '#' }),
-            el('th', { scope: 'col', text: 'Improvement' }),
-            el('th', { scope: 'col', text: 'Tool' }),
-            el('th', { scope: 'col', text: 'Solves' }),
-            el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Reach', text: 'R' })),
-            el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Impact', text: 'I' })),
-            el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Confidence', text: 'C' })),
-            el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Effort', text: 'E' })),
-            el('th', { scope: 'col', class: 'num', text: 'RICE' }))),
-        el('tbody', {}, rows)),
-      s.assumptions.length
-        ? el('ul', { class: 'assumptions' }, s.assumptions.map((x) => el('li', { text: `Assumption: ${x}` })))
-        : null)
+    el('section', { class: `panel ${cls(2)}`, 'aria-labelledby': 'imp-title' },
+      el('h4', { class: 'panel-title', id: 'imp-title', text: s.improvements.length > 3 ? `Top 3 of ${s.improvements.length} improvements with Microsoft 365` : `${s.improvements.length} improvements with Microsoft 365` }),
+      el('p', { class: 'panel-sub', text: 'Ranked by RICE score, highest first.' }),
+      el('ol', { class: 'imp-cards' },
+        s.improvements.slice(0, 3).map((m, i) =>
+          el('li', { class: `imp-card${i === 0 ? ' rice-top' : ''}` },
+            el('div', { class: 'imp-top' },
+              el('span', { class: 'imp-rank' }, el('span', { class: 'sr-only', text: 'Rank ' }), String(i + 1)),
+              el('span', { class: 'imp-score' }, 'RICE', el('span', { class: 'rice-score', text: fmt(m.rice_score) }))),
+            el('p', { class: 'rice-title', text: m.title }),
+            el('p', {}, el('span', { class: 'chip', text: m.tool })),
+            el('p', { class: 'imp-effect', text: effectLine(m.what_changes) })))),
+      more('Show full ranking',
+        el('p', { class: 'rice-formula', text: 'RICE = Reach × Impact × Confidence ÷ Effort. Reach is onboardings per year, Impact runs from 0.25 to 3, Effort is in person-weeks. Scores are calculated in code.' }),
+        el('table', { class: 'rice-table' },
+          el('caption', { class: 'sr-only', text: 'Improvements ranked by RICE score' }),
+          el('thead', {},
+            el('tr', {},
+              el('th', { scope: 'col', text: '#' }),
+              el('th', { scope: 'col', text: 'Improvement' }),
+              el('th', { scope: 'col', text: 'Tool' }),
+              el('th', { scope: 'col', text: 'Solves' }),
+              el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Reach', text: 'R' })),
+              el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Impact', text: 'I' })),
+              el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Confidence', text: 'C' })),
+              el('th', { scope: 'col', class: 'num' }, el('abbr', { title: 'Effort', text: 'E' })),
+              el('th', { scope: 'col', class: 'num', text: 'RICE' }))),
+          el('tbody', {}, rows)),
+        el('ul', { class: 'assumptions' },
+          s.assumptions.map((x) => el('li', { text: `Assumption: ${x}` })),
+          s.estimates.basis ? el('li', { text: `How the emails were estimated: ${s.estimates.basis}` }) : null)))
   );
 
   lane.current = new Swimlane(host, { caption: 'Process map, today or proposed' });
@@ -471,6 +552,18 @@ function renderNextSteps(n, { animate = true } = {}) {
   const w = n.workshop;
   const s = n.summary;
   let t = 0;
+  const times = w.agenda.map((b) => {
+    const from = t;
+    t += b.minutes;
+    return `${from} to ${t} min`;
+  });
+  // The slide preview: at most 4 short bullets. The full text sits under "Show the full summary".
+  const bullets = [
+    ['Problem', firstSentence(s.problem)],
+    ['Solution', firstSentence(s.solution)],
+    ['Pilot', s.pilot_plan[0]],
+    ['Decision', s.decision_needed],
+  ].filter(([, text]) => text).slice(0, 4);
 
   const agendaStatus = el('span', { class: 'copy-status', role: 'status' });
   const agendaSlot = el('div');
@@ -483,41 +576,45 @@ function renderNextSteps(n, { animate = true } = {}) {
       el('section', { class: `panel ${cls(1)}`, 'aria-labelledby': 'agenda-title' },
         el('p', { class: 'slide-kicker', text: 'Workshop agenda, 90 minutes' }),
         el('h4', { class: 'slide-headline', id: 'agenda-title', text: w.title }),
-        el('div', { class: 'meta-list' },
-          el('p', { text: `Goal: ${w.goal}` }),
-          el('p', { text: `Participants: ${w.participants.join(', ')}` })),
-        el('ol', { class: 'agenda' },
-          w.agenda.map((b) => {
-            const from = t;
-            t += b.minutes;
-            return el('li', { class: 'agenda-item' },
-              el('p', { class: 'agenda-time', text: `${from} to ${t} min` }),
-              el('div', {},
+        el('ol', { class: 'agenda agenda-compact' },
+          w.agenda.map((b, i) =>
+            el('li', { class: 'agenda-item' },
+              el('p', { class: 'agenda-time', text: times[i] }),
+              el('p', { class: 'agenda-title', text: b.title })))),
+        more('Show workshop details',
+          el('div', { class: 'meta-list' },
+            el('p', { text: `Goal: ${w.goal}` }),
+            el('p', { text: `Participants: ${w.participants.join(', ')}` })),
+          el('ol', { class: 'agenda-details' },
+            w.agenda.map((b) =>
+              el('li', {},
                 el('p', { class: 'agenda-title', text: b.title }),
                 el('p', { class: 'agenda-activity', text: b.activity }),
-                el('p', { class: 'agenda-output', text: `Output: ${b.output}` })));
-          })),
+                el('p', { class: 'agenda-output', text: `Output: ${b.output}` }))))),
         el('div', { class: 'copy-row' },
           el('button', { type: 'button', class: 'btn btn-quiet btn-small', text: 'Copy agenda', onclick: () => copyText(agendaText(w), agendaStatus, agendaSlot) }),
           agendaStatus),
         agendaSlot),
       el('section', { class: `panel slide ${cls(2)}`, 'aria-labelledby': 'slide-title' },
-        el('div', {},
-          el('p', { class: 'slide-kicker', text: 'One-slide summary for the manager' }),
-          el('h4', { class: 'slide-headline', id: 'slide-title', text: s.headline })),
-        el('div', { class: 'slide-grid' },
-          el('div', { class: 'slide-block' }, el('h4', { text: 'Problem' }), el('p', { text: s.problem })),
-          el('div', { class: 'slide-block' }, el('h4', { text: 'Proposed solution' }), el('p', { text: s.solution }))),
-        el('div', { class: 'slide-block' },
-          el('h4', { text: 'Pilot plan' }),
-          el('ol', {}, s.pilot_plan.map((p) => el('li', { text: p })))),
-        el('div', { class: 'slide-block' },
-          el('h4', { text: 'Success measures' }),
-          el('table', { class: 'measures' },
-            el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Measure' }), el('th', { scope: 'col', text: 'Today' }), el('th', { scope: 'col', text: 'Target' }))),
-            el('tbody', {}, s.success_measures.map((m) => el('tr', {}, el('td', { text: m.measure }), el('td', { text: m.today }), el('td', { text: m.target })))))),
-        s.decision_needed ? el('p', { class: 'decision' }, el('strong', { text: 'Decision needed: ' }), s.decision_needed) : null,
+        el('p', { class: 'slide-kicker', text: 'One-slide summary for the manager' }),
+        el('div', { class: 'slide-frame' },
+          el('h4', { class: 'slide-headline', id: 'slide-title', text: s.headline }),
+          el('ul', { class: 'slide-bullets' },
+            bullets.map(([label, text]) => el('li', {}, el('strong', { text: `${label}: ` }), text)))),
         el('p', { class: 'wc-note' }, infoIcon(), el('span', { text: WORKS_COUNCIL_LINE })),
+        more('Show the full summary',
+          el('div', { class: 'slide-grid' },
+            el('div', { class: 'slide-block' }, el('h4', { text: 'Problem' }), el('p', { text: s.problem })),
+            el('div', { class: 'slide-block' }, el('h4', { text: 'Proposed solution' }), el('p', { text: s.solution }))),
+          el('div', { class: 'slide-block' },
+            el('h4', { text: 'Pilot plan' }),
+            el('ol', {}, s.pilot_plan.map((p) => el('li', { text: p })))),
+          el('div', { class: 'slide-block' },
+            el('h4', { text: 'Success measures' }),
+            el('table', { class: 'measures' },
+              el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Measure' }), el('th', { scope: 'col', text: 'Today' }), el('th', { scope: 'col', text: 'Target' }))),
+              el('tbody', {}, s.success_measures.map((m) => el('tr', {}, el('td', { text: m.measure }), el('td', { text: m.today }), el('td', { text: m.target })))))),
+          s.decision_needed ? el('p', { class: 'decision' }, el('strong', { text: 'Decision needed: ' }), s.decision_needed) : null),
         el('div', { class: 'copy-row' },
           el('button', { type: 'button', class: 'btn btn-quiet btn-small', text: 'Copy summary', onclick: () => copyText(summaryText(s), summaryStatus, summarySlot) }),
           summaryStatus),
@@ -601,6 +698,7 @@ function stageDoneText(stage) {
 
 function finishRun() {
   state.running = false;
+  updateRunSummary();
   runPanel.dataset.busy = 'false';
   runExampleBtn.setAttribute('aria-disabled', 'false');
   updateNotesUi();
@@ -637,7 +735,7 @@ async function runLive() {
   }
 
   const id = ++state.runId;
-  const before = { status: statusEl.textContent, mode: statusEl.dataset.mode || 'example', badge: runMode.textContent, source: state.source };
+  const before = { status: runSource.textContent, mode: runSource.dataset.mode || 'example', badge: runMode.textContent, source: state.source };
   state.running = true;
   state.source = 'live';
   showNotesError('');
@@ -771,8 +869,13 @@ runExampleBtn.addEventListener('click', () => {
 
 // ---------- print: four steps, proposed process, A4 ----------
 let printNotes = null;
+let printStatus = false;
 window.addEventListener('beforeprint', () => {
   if (!state.result.next_steps && exampleData && !state.running) renderAllNow(exampleData);
+  openAllForPrint();
+  // The run card does not print, so the source line goes above the steps on paper.
+  printStatus = !statusEl.textContent;
+  if (printStatus) statusEl.textContent = runSource.textContent;
   state.lanes.compare?.apply('proposed');
   const width = 680;
   state.lanes.today?.drawAt(width);
@@ -782,6 +885,9 @@ window.addEventListener('beforeprint', () => {
   notesEl.after(printNotes);
 });
 window.addEventListener('afterprint', () => {
+  restoreAfterPrint();
+  if (printStatus) statusEl.textContent = '';
+  printStatus = false;
   state.lanes.today?.release();
   state.lanes.compare?.lane.release();
   printNotes?.remove();
@@ -795,7 +901,7 @@ fetch('/api/analyze', { cache: 'no-store' })
     if (!d || d.live !== true) return;
     state.live = true;
     $('#notes-help').textContent = NOTES_HELP.on;
-    if (statusEl.dataset.mode === 'example' || !statusEl.dataset.mode) setStatus(exampleLine(), statusEl.dataset.mode || 'example');
+    if (runSource.dataset.mode === 'example' || !runSource.dataset.mode) setStatus(exampleLine(), 'example');
     updateNotesUi();
   })
   .catch(() => {});

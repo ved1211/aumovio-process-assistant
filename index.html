@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="/css/styles.css">
 <script>(function(){var d=document.documentElement,s=false;d.classList.remove('no-js');d.classList.add('js');try{s=sessionStorage.getItem('iaa-intro-seen')==='1'}catch(e){}if(/[?&]intro=(lite|full|reset)/.test(location.search))s=false;d.classList.add(s?'intro-done':'intro-on');if(!s)setTimeout(function(){if(!window.__introReady){d.classList.remove('intro-on');d.classList.add('intro-done')}},6000)})();</script>
 <script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/lightbox.js"></script>
 </head>
 <body>
 
@@ -90,9 +91,9 @@
           <p class="run-label">Top improvement</p>
           <p class="run-top" id="run-top"><span class="run-placeholder">Appears after step 3</span></p>
           <dl class="run-metrics">
-            <div><dt>Pain points found</dt><dd id="run-pains">-</dd></div>
-            <div><dt>Handoffs</dt><dd id="run-handoffs">-</dd></div>
-            <div><dt>Manual emails</dt><dd id="run-emails">-</dd></div>
+            <div><dt>Pain points found</dt><dd id="run-pains"><span class="run-wait" aria-hidden="true"></span><span class="sr-only">Pending</span></dd></div>
+            <div><dt>Handoffs</dt><dd id="run-handoffs"><span class="run-wait" aria-hidden="true"></span><span class="sr-only">Pending</span></dd></div>
+            <div><dt>Manual emails</dt><dd id="run-emails"><span class="run-wait" aria-hidden="true"></span><span class="sr-only">Pending</span></dd></div>
           </dl>
         </div>
         <p class="run-source" id="run-source">Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Live runs are switched off in this public demo.</p>
@@ -113,7 +114,7 @@
     <section class="steps wrap" aria-labelledby="steps-title">
       <div class="section-head">
         <h2 id="steps-title">The four steps</h2>
-        <p class="result-status" id="result-status">Example written by Claude from the same three prompts as live mode, then checked by code and by hand. Live runs are switched off in this public demo.</p>
+        <p class="result-status" id="result-status"></p>
       </div>
       <p class="sr-only" id="live-status" aria-live="polite" aria-atomic="true"></p>
 
@@ -122,11 +123,11 @@
           <span class="step-num" aria-hidden="true">1</span>
           <div>
             <h3 id="step-1-title">Interview notes</h3>
-            <p class="step-intro">Three short, fictional stakeholder interviews about onboarding a new intern. Edit them or paste your own.</p>
+            <p class="step-intro">What colleagues told us in three short interviews.</p>
           </div>
         </div>
         <div class="panel notes-panel">
-          <label class="label" for="notes">Notes from three interviews</label>
+          <label class="label" for="notes">Notes from three fictional interviews about onboarding a new intern</label>
           <textarea id="notes" class="notes" rows="14" spellcheck="true" aria-describedby="notes-count notes-help">Interview 1, HR Business Partner: When a manager hires an intern, they email me the name and start date. I copy it into our onboarding Excel and then email IT and facilities separately. If the start date changes, I have to remember to tell everyone again. Contracts are sent by post or email depending on the case. I spend a lot of time answering 'is everything ready?' emails. I never know if IT has finished the laptop and accounts until I ask.
 
 Interview 2, IT Service: We usually hear about a new intern one or two weeks before the start, sometimes only a few days. A laptop needs about ten working days to order and set up. Requests come by email in different formats, so details like cost centre or required software are often missing and we have to ask back. We keep our own list. On day one we often get a call because the intern has no account yet.
@@ -150,7 +151,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
           <span class="step-num" aria-hidden="true">2</span>
           <div>
             <h3 id="step-2-title">Process analysis</h3>
-            <p class="step-intro">The assistant maps today's process with one lane per role and marks where it breaks, with evidence from the interviews.</p>
+            <p class="step-intro">Where today's process breaks, with the exact words people used.</p>
           </div>
         </div>
         <div class="step-out" id="out-analysis" data-state="idle">
@@ -163,7 +164,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
           <span class="step-num" aria-hidden="true">3</span>
           <div>
             <h3 id="step-3-title">Digital solution</h3>
-            <p class="step-intro">Improvements with Microsoft 365 tools, ranked by RICE, and the proposed process next to today's.</p>
+            <p class="step-intro">What to change, using Microsoft 365 tools the company already has, ranked by value.</p>
           </div>
         </div>
         <div class="step-out" id="out-solution" data-state="idle">
@@ -176,7 +177,7 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
           <span class="step-num" aria-hidden="true">4</span>
           <div>
             <h3 id="step-4-title">Next steps</h3>
-            <p class="step-intro">A 90-minute workshop to test the findings with the team, and a one-slide summary for the manager.</p>
+            <p class="step-intro">How to agree on it with the team, and what to show the manager.</p>
           </div>
         </div>
         <div class="step-out" id="out-next_steps" data-state="idle">
@@ -188,19 +189,13 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
     <section class="section section-how" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <h2 id="how-title">How I built this with AI</h2>
-        <p class="section-lede">Built with Claude Code in about 1 hour. Live mode is built for the Claude API (Claude Haiku 5.5). It is switched off in this public demo, so the demo costs nothing to run. The saved example was written by Claude from the same three prompts and passed the same checks. I wrote the brief, Claude Code wrote most of the code, and I checked the parts that can go wrong.</p>
+        <p class="section-lede">Built with Claude Code in about 1 hour; the analysis follows three structured prompts and the output is checked by code and by hand.</p>
         <div class="prompt-grid">
           <figure class="prompt-card">
-            <figcaption class="label">Prompt: the design system</figcaption>
-            <blockquote class="prompt-text"><p>Act as a senior graphic designer. The finish must look agency quality. [...] Highlighter yellow #F2E94E: accent. Only for primary buttons and the single most important result on screen. Never for text on light backgrounds.</p></blockquote>
+            <figcaption class="label">Prompt: the analysis step at runtime</figcaption>
+            <blockquote class="prompt-text"><p>pain_points: 5 to 8 problems that the interviews describe. [...] evidence_quote: an exact quote from the notes, 4 to 15 words, copied word for word. [...] Only use facts from the notes. Do not invent numbers.</p></blockquote>
             <p class="label">What I checked or changed by hand</p>
-            <p>Checked every text and background pair with a contrast script, so all body text passes WCAG AA. Checked the layout at 375, 768 and 1440 pixels.</p>
-          </figure>
-          <figure class="prompt-card">
-            <figcaption class="label">Prompt: the glass shatter</figcaption>
-            <blockquote class="prompt-text"><p>On click, draw the glass layer to a canvas, then split it into 40 to 60 Voronoi shards radiating from the click point [...] If the average frame time is over 22 ms [...] or prefers-reduced-motion is set: skip the shatter and show a still cracked-glass image that fades out in 300 ms.</p></blockquote>
-            <p class="label">What I checked or changed by hand</p>
-            <p>Tested the shatter, the Skip link and the still fallback with reduced motion switched on. The intro runs once per visit and the canvas is removed afterwards.</p>
+            <p>The code checks that every quote really appears in the notes. That check had a bug at first: it only searched the first 400 characters of the notes. Fixed, and the saved example now proves it. I read the saved example line by line before publishing it.</p>
           </figure>
           <figure class="prompt-card">
             <figcaption class="label">Prompt: live mode</figcaption>
@@ -208,13 +203,27 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
             <p class="label">What I checked or changed by hand</p>
             <p>The RICE score is recalculated in code instead of trusting the model's arithmetic. Tested the retry, the 4,000 character limit and the limit of 5 live runs per hour.</p>
           </figure>
-          <figure class="prompt-card">
-            <figcaption class="label">Prompt: the analysis step at runtime</figcaption>
-            <blockquote class="prompt-text"><p>pain_points: 5 to 8 problems that the interviews describe. [...] evidence_quote: an exact quote from the notes, 4 to 15 words, copied word for word. [...] Only use facts from the notes. Do not invent numbers.</p></blockquote>
-            <p class="label">What I checked or changed by hand</p>
-            <p>The code checks that every quote really appears in the notes. That check had a bug at first: it only searched the first 400 characters of the notes. Fixed, and the saved example now proves it. I read the saved example line by line before publishing it.</p>
-          </figure>
         </div>
+        <details class="more more-how">
+          <summary><span class="more-show">Show how I built it</span><span class="more-hide">Hide how I built it</span><svg class="more-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></summary>
+          <div class="more-body">
+            <p class="section-lede">Live mode is built for the Claude API (Claude Haiku 5.5). It is switched off in this public demo, so the demo costs nothing to run. The saved example was written by Claude from the same three prompts and passed the same checks. I wrote the brief, Claude Code wrote most of the code, and I checked the parts that can go wrong.</p>
+            <div class="prompt-grid">
+              <figure class="prompt-card">
+                <figcaption class="label">Prompt: the design system</figcaption>
+                <blockquote class="prompt-text"><p>Act as a senior graphic designer. The finish must look agency quality. [...] Highlighter yellow #F2E94E: accent. Only for primary buttons and the single most important result on screen. Never for text on light backgrounds.</p></blockquote>
+                <p class="label">What I checked or changed by hand</p>
+                <p>Checked every text and background pair with a contrast script, so all body text passes WCAG AA. Checked the layout at 375, 768 and 1440 pixels.</p>
+              </figure>
+              <figure class="prompt-card">
+                <figcaption class="label">Prompt: the glass shatter</figcaption>
+                <blockquote class="prompt-text"><p>On click, draw the glass layer to a canvas, then split it into 40 to 60 Voronoi shards radiating from the click point [...] If the average frame time is over 22 ms [...] or prefers-reduced-motion is set: skip the shatter and show a still cracked-glass image that fades out in 300 ms.</p></blockquote>
+                <p class="label">What I checked or changed by hand</p>
+                <p>Tested the shatter, the Skip link and the still fallback with reduced motion switched on. The intro runs once per visit and the canvas is removed afterwards.</p>
+              </figure>
+            </div>
+          </div>
+        </details>
         <p class="honest">I have not yet built Power Automate flows in a company. Step 3 shows how I would design them, and I am learning the Power Platform now.</p>
         <p class="code-link"><a href="https://github.com/ved1211/aumovio-process-assistant">See the code on GitHub</a></p>
       </div>
@@ -224,32 +233,62 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
       <div class="wrap">
         <h2 id="before-title">Where I have done this before</h2>
         <ul class="before-list">
-          <li class="before-item">
-            <p class="before-org">Maestro Music Institute</p>
-            <p class="before-role">Founding Member and Project Manager</p>
-            <p>Interviewed staff at all 3 branches about how they handled student records, scheduling and the CRM, then moved every branch onto one shared digital format. Supported development of the Maestro Hub web app and trained teachers to use it for scheduling and attendance.</p>
-          </li>
-          <li class="before-item">
-            <p class="before-org">SuperAGI</p>
-            <p class="before-role">Technical Program Manager</p>
-            <p>Introduced 2-week Scrum sprints at a startup with no release process, raising task completion by 30%. Ran customer demos to gather requirements and prioritised them with MoSCoW and RICE. Reported weekly to 10+ stakeholders on progress and risks.</p>
-          </li>
-          <li class="before-item">
-            <p class="before-org">TUM Business Game</p>
-            <p class="before-role">Website Development Manager (voluntary)</p>
-            <p>Owned the website relaunch, set up a CMS and wrote a handover guide so non-technical board members can run the site.</p>
-          </li>
-          <li class="before-item">
-            <p class="before-org">Hochschule Neu-Ulm</p>
-            <p class="before-role">M.Sc. Digital Innovation Management</p>
-            <p>Human-centred design project with user groups, user stories and a journey map. Case study based on interviews with an SAP product manager and a Dimplex supply chain coordinator.</p>
-          </li>
-          <li class="before-item">
-            <p class="before-org">Microsoft 365 Copilot and Claude Code</p>
-            <p class="before-role">Training and daily practice</p>
-            <p>Microsoft 365 Copilot training (MS-4007, MS-4021) and daily work with Claude Code.</p>
+          <li class="before-item before-feature">
+            <p class="before-org">Design thinking project, Hochschule Neu-Ulm</p>
+            <p class="before-text">In the Design for Digital Innovation course I designed Cognitive Twin, an AI learning companion for university students. I defined two user groups (domestic and international master's students), wrote user stories and built a systemic journey map covering user goals, pain points, and social and environmental impact. I then turned the concept into a clickable prototype with Figma Make, an AI tool that generates prototypes from a written brief.</p>
+            <div class="shots">
+              <figure class="shot">
+                <a class="shot-link" href="/assets/journey-map.webp" data-lightbox data-caption="Systemic journey map for Cognitive Twin" aria-haspopup="dialog">
+                  <span class="sr-only">Open larger: </span>
+                  <img src="/assets/journey-map.webp" alt="Systemic journey map for Cognitive Twin. Six phases from Awareness to Reflection and growth run across the top. Rows for user actions, user goals, gains, pain points, interactions, and environmental and social impact are filled with colour-coded sticky notes." width="2000" height="1122" loading="lazy" decoding="async">
+                  <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+                </a>
+                <figcaption>Systemic journey map</figcaption>
+              </figure>
+              <figure class="shot">
+                <a class="shot-link" href="/assets/prototype.jpg" data-lightbox data-caption="Home page of the clickable Cognitive Twin prototype, made with Figma Make" aria-haspopup="dialog">
+                  <span class="sr-only">Open larger: </span>
+                  <img src="/assets/prototype.jpg" alt="Home page of the Cognitive Twin prototype with the headline &quot;Your mind, amplified. Not replaced.&quot;, a purple AI companion figure and small cards for today's plan, a deadline, an AI insight and study progress" width="2160" height="1350" loading="lazy" decoding="async">
+                  <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+                </a>
+                <figcaption>Clickable prototype in Figma Make</figcaption>
+              </figure>
+            </div>
+            <a class="btn btn-quiet" href="https://www.figma.com/make/Wd1xJCkOps17tVqGHUTot4/Create-Prototype-from-Markdown?p=f" target="_blank" rel="noopener noreferrer">Open the clickable prototype<svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
           </li>
         </ul>
+        <details class="more more-before">
+          <summary><span class="more-show">Show more experience</span><span class="more-hide">Hide more experience</span><svg class="more-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></summary>
+          <div class="more-body">
+            <ul class="before-list">
+              <li class="before-item">
+                <p class="before-org">Maestro Music Institute</p>
+                <p class="before-role">Founding Member and Project Manager</p>
+                <p>Interviewed staff at all 3 branches about how they handled student records, scheduling and the CRM, then moved every branch onto one shared digital format. Supported development of the Maestro Hub web app and trained teachers to use it for scheduling and attendance.</p>
+              </li>
+              <li class="before-item">
+                <p class="before-org">SuperAGI</p>
+                <p class="before-role">Technical Program Manager</p>
+                <p>Introduced 2-week Scrum sprints at a startup with no release process, raising task completion by 30%. Ran customer demos to gather requirements and prioritised them with MoSCoW and RICE. Reported weekly to 10+ stakeholders on progress and risks.</p>
+              </li>
+              <li class="before-item">
+                <p class="before-org">TUM Business Game</p>
+                <p class="before-role">Website Development Manager (voluntary)</p>
+                <p>Owned the website relaunch, set up a CMS and wrote a handover guide so non-technical board members can run the site.</p>
+              </li>
+              <li class="before-item">
+                <p class="before-org">Hochschule Neu-Ulm</p>
+                <p class="before-role">M.Sc. Digital Innovation Management</p>
+                <p>Human-centred design project with user groups, user stories and a journey map. Case study based on interviews with an SAP product manager and a Dimplex supply chain coordinator.</p>
+              </li>
+              <li class="before-item">
+                <p class="before-org">Microsoft 365 Copilot and Claude Code</p>
+                <p class="before-role">Training and daily practice</p>
+                <p>Microsoft 365 Copilot training (MS-4007, MS-4021) and daily work with Claude Code.</p>
+              </li>
+            </ul>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -267,6 +306,12 @@ Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mo
       <p class="footer-fine">Fictional example data. No cookies, no tracking. Not affiliated with AUMOVIO.</p>
     </div>
   </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <button type="button" class="btn btn-outline btn-small lightbox-close" id="lightbox-close">Close</button>
+    <img class="lightbox-img" id="lightbox-img" alt="">
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </dialog>
 </div>
 </body>
 </html>
