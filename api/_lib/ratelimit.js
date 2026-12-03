@@ -1,5 +1,6 @@
 // Rate limit: max 5 live runs per IP per hour, plus a daily cap for all visitors together.
-// Uses Upstash Redis (REST) when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set.
+// Uses Upstash Redis (REST) when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set
+// (or KV_REST_API_URL and KV_REST_API_TOKEN, the names the Vercel Marketplace integration uses).
 // Otherwise it falls back to an in-memory counter. That fallback is per server instance and
 // resets on a cold start, so it is a soft limit only (see README).
 // IP addresses are hashed before they are stored.
@@ -16,9 +17,14 @@ async function hashIp(ip) {
   return Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function upstashConfig() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
 async function upstash(commands) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { url, token } = upstashConfig();
   const res = await fetch(`${url.replace(/\/$/, '')}/pipeline`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -49,7 +55,7 @@ export async function checkRateLimit(ip) {
   const ipKey = `rl:ip:${await hashIp(ip || 'unknown')}`;
   const dayKey = `rl:day:${new Date().toISOString().slice(0, 10)}`;
 
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (upstashConfig()) {
     try {
       const [, ipCount, ipTtl, , dayCount] = await upstash([
         ['SET', ipKey, '0', 'EX', String(WINDOW_SECONDS), 'NX'],

@@ -55,6 +55,7 @@ npm run test:api
 | `ANTHROPIC_API_KEY` | Yes, for live runs | Key for the Anthropic API. Without it, live runs return a friendly "not configured" message and the example still works. |
 | `UPSTASH_REDIS_REST_URL` | Recommended | Upstash Redis REST URL for the rate limit. |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended | Upstash Redis REST token. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Alternative | Set automatically if you add Upstash through the Vercel Marketplace. Used when the two variables above are missing. |
 | `DAILY_RUN_LIMIT` | No | Cap on live runs per day across all visitors. Default 200. |
 
 **Rate limit.** Each visitor gets 5 live runs per hour. IP addresses are hashed before they are stored. With the two Upstash variables set, the limit is shared across all server instances. Without them, the function falls back to an in-memory counter. That counter resets when an instance restarts and is not shared between instances, so it only slows down casual misuse. Set up Upstash (the free tier is enough) before you share the link widely. The response header `X-RateLimit-Store` shows which store is active.
