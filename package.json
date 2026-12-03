@@ -1,0 +1,19 @@
+{
+  "name": "aumovio-process-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "From interview to automation: an AI assistant that turns stakeholder interviews into a process map, Microsoft 365 improvements and a workshop plan.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "dev:vercel": "vercel dev",
+    "example": "node scripts/generate-example.mjs",
+    "test:api": "node scripts/test-api.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

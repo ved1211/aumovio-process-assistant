@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From interview to automation | Ved Gawade</title>
+<meta name="description" content="A working AI prototype by Ved Gawade. It turns stakeholder interviews into a process map, Microsoft 365 improvements and a workshop plan. Built for the AUMOVIO Internship - Digital Projects (REF82110H).">
+<meta name="author" content="Ved Gawade">
+<meta name="theme-color" content="#0A3D3F">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://aumovio-process-assistant.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ved Gawade">
+<meta property="og:url" content="https://aumovio-process-assistant.vercel.app/">
+<meta property="og:title" content="From interview to automation | Ved Gawade">
+<meta property="og:description" content="A working AI prototype: stakeholder interviews in, process map, Microsoft 365 improvements and a workshop plan out. For the AUMOVIO Internship - Digital Projects (REF82110H).">
+<meta property="og:image" content="https://aumovio-process-assistant.vercel.app/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="From interview to automation. A working AI prototype by Ved Gawade.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="From interview to automation | Ved Gawade">
+<meta name="twitter:description" content="A working AI prototype: stakeholder interviews in, process map, Microsoft 365 improvements and a workshop plan out.">
+<meta name="twitter:image" content="https://aumovio-process-assistant.vercel.app/assets/og-image.png">
+<meta name="twitter:image:alt" content="From interview to automation. A working AI prototype by Ved Gawade.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/styles.css">
+<script>(function(){var d=document.documentElement,s=false;d.classList.remove('no-js');d.classList.add('js');try{s=sessionStorage.getItem('iaa-intro-seen')==='1'}catch(e){}if(/[?&]intro=(lite|full|reset)/.test(location.search))s=false;d.classList.add(s?'intro-done':'intro-on');if(!s)setTimeout(function(){if(!window.__introReady){d.classList.remove('intro-on');d.classList.add('intro-done')}},6000)})();</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+
+<div id="glass" class="glass" role="dialog" aria-modal="true" aria-labelledby="glass-title" aria-describedby="glass-sub">
+  <canvas class="glass-canvas" aria-hidden="true"></canvas>
+  <div class="glass-sheen" aria-hidden="true"></div>
+  <button type="button" class="glass-skip" id="glass-skip">Skip</button>
+  <div class="glass-content">
+    <p class="glass-counter" id="glass-counter"><span class="glass-counter-dot" aria-hidden="true"></span>47 emails for 1 new intern</p>
+    <p class="glass-title" id="glass-title">From interview to automation</p>
+    <p class="glass-sub" id="glass-sub">A working AI prototype by Ved Gawade for AUMOVIO, Internship - Digital Projects (REF82110H)</p>
+    <button type="button" class="btn btn-primary btn-break" id="break-btn" autofocus>Break the old process</button>
+  </div>
+</div>
+
+<div id="app">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="band hero">
+    <div class="wrap hero-grid">
+      <div class="hero-title">
+        <p class="eyebrow">Working AI prototype <span aria-hidden="true">·</span> REF82110H</p>
+        <h1 id="page-title" tabindex="-1">From interview to automation</h1>
+        <p class="lede">An AI assistant that turns stakeholder interviews into a process map, Microsoft 365 improvements and a workshop plan. Built by Ved Gawade for the AUMOVIO Internship - Digital Projects (REF82110H).</p>
+        <p class="de" lang="de"><span class="de-tag" aria-hidden="true">DE</span>Kurz auf Deutsch: Ein funktionierender KI-Prototyp, der Interviewnotizen in eine Prozessanalyse, Verbesserungsvorschläge mit Microsoft 365 und einen Workshop-Plan übersetzt.</p>
+      </div>
+
+      <aside class="run-panel" aria-labelledby="run-title">
+        <div class="run-head">
+          <p class="run-title" id="run-title">Assistant run</p>
+          <p class="run-mode" id="run-mode">Ready</p>
+        </div>
+        <ol class="run-steps">
+          <li class="run-step" data-stage="notes" data-state="waiting">
+            <span class="run-num" aria-hidden="true">1</span>
+            <span class="run-name">Interview notes</span>
+            <span class="run-state">3 interviews</span>
+          </li>
+          <li class="run-step" data-stage="analysis" data-state="waiting">
+            <span class="run-num" aria-hidden="true">2</span>
+            <span class="run-name">Process analysis</span>
+            <span class="run-state">Waiting</span>
+          </li>
+          <li class="run-step" data-stage="solution" data-state="waiting">
+            <span class="run-num" aria-hidden="true">3</span>
+            <span class="run-name">Digital solution</span>
+            <span class="run-state">Waiting</span>
+          </li>
+          <li class="run-step" data-stage="next_steps" data-state="waiting">
+            <span class="run-num" aria-hidden="true">4</span>
+            <span class="run-name">Next steps</span>
+            <span class="run-state">Waiting</span>
+          </li>
+        </ol>
+        <div class="run-result" id="run-result" data-ready="false">
+          <p class="run-label">Top improvement</p>
+          <p class="run-top" id="run-top"><span class="run-placeholder">Appears after step 3</span></p>
+          <dl class="run-metrics">
+            <div><dt>Pain points found</dt><dd id="run-pains">-</dd></div>
+            <div><dt>Handoffs</dt><dd id="run-handoffs">-</dd></div>
+            <div><dt>Manual emails</dt><dd id="run-emails">-</dd></div>
+          </dl>
+        </div>
+        <p class="run-source" id="run-source">Example result saved from a real run. Edit the notes and click “Run live” for a new live AI run.</p>
+        <a class="run-link" href="#step-2">See the full analysis</a>
+      </aside>
+
+      <div class="hero-controls">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="run-example">Run the example</button>
+          <button type="button" class="btn btn-outline" id="use-own">Use my own notes</button>
+        </div>
+        <p class="note">Fictional example. No internal AUMOVIO information is used. Please do not paste confidential or personal data.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="steps wrap" aria-labelledby="steps-title">
+      <div class="section-head">
+        <h2 id="steps-title">The four steps</h2>
+        <p class="result-status" id="result-status">Example result saved from a real run. Edit the notes and click “Run live” for a new live AI run.</p>
+      </div>
+      <p class="sr-only" id="live-status" aria-live="polite" aria-atomic="true"></p>
+
+      <article class="step" id="step-1" aria-labelledby="step-1-title">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <div>
+            <h3 id="step-1-title">Interview notes</h3>
+            <p class="step-intro">Three short, fictional stakeholder interviews about onboarding a new intern. Edit them or paste your own.</p>
+          </div>
+        </div>
+        <div class="panel notes-panel">
+          <label class="label" for="notes">Notes from three interviews</label>
+          <textarea id="notes" class="notes" rows="14" spellcheck="true" aria-describedby="notes-count notes-help">Interview 1, HR Business Partner: When a manager hires an intern, they email me the name and start date. I copy it into our onboarding Excel and then email IT and facilities separately. If the start date changes, I have to remember to tell everyone again. Contracts are sent by post or email depending on the case. I spend a lot of time answering 'is everything ready?' emails. I never know if IT has finished the laptop and accounts until I ask.
+
+Interview 2, IT Service: We usually hear about a new intern one or two weeks before the start, sometimes only a few days. A laptop needs about ten working days to order and set up. Requests come by email in different formats, so details like cost centre or required software are often missing and we have to ask back. We keep our own list. On day one we often get a call because the intern has no account yet.
+
+Interview 3, Hiring Manager: I tell HR about a new intern by email and then I mostly wait. I do not see what is done and what is missing. The badge from facilities is often late, so the intern waits at the gate on the first morning. I prepare the first tasks myself in a Word document. It would help a lot to see one status for everything and get a reminder only when I need to act.</textarea>
+          <div class="notes-bar">
+            <p class="notes-count" id="notes-count" aria-live="polite">0 / 4,000 characters</p>
+            <div class="notes-actions">
+              <button type="button" class="btn btn-quiet" id="reset-notes" hidden>Back to the example notes</button>
+              <button type="button" class="btn btn-quiet" id="restore-draft" hidden>Restore my edited notes</button>
+              <button type="button" class="btn btn-primary" id="run-live" hidden>Run live</button>
+            </div>
+          </div>
+          <p class="notes-help" id="notes-help">Edit the notes to switch on “Run live”. Live runs call the Claude API, maximum 5 per hour.</p>
+          <p class="notes-error" id="notes-error" role="alert"></p>
+        </div>
+      </article>
+
+      <article class="step" id="step-2" aria-labelledby="step-2-title">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h3 id="step-2-title">Process analysis</h3>
+            <p class="step-intro">The assistant maps today's process with one lane per role and marks where it breaks, with evidence from the interviews.</p>
+          </div>
+        </div>
+        <div class="step-out" id="out-analysis" data-state="idle">
+          <p class="step-idle">The process map appears here when you run the example or your own notes.</p>
+        </div>
+      </article>
+
+      <article class="step" id="step-3" aria-labelledby="step-3-title">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h3 id="step-3-title">Digital solution</h3>
+            <p class="step-intro">Improvements with Microsoft 365 tools, ranked by RICE, and the proposed process next to today's.</p>
+          </div>
+        </div>
+        <div class="step-out" id="out-solution" data-state="idle">
+          <p class="step-idle">The ranked improvements appear here after the analysis.</p>
+        </div>
+      </article>
+
+      <article class="step" id="step-4" aria-labelledby="step-4-title">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <div>
+            <h3 id="step-4-title">Next steps</h3>
+            <p class="step-intro">A 90-minute workshop to test the findings with the team, and a one-slide summary for the manager.</p>
+          </div>
+        </div>
+        <div class="step-out" id="out-next_steps" data-state="idle">
+          <p class="step-idle">The workshop plan and the summary appear here at the end of the run.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section section-how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How I built this with AI</h2>
+        <p class="section-lede">Built with Claude Code in about [HOURS] hours. The live mode uses the Claude API (Claude Haiku 5.5). I wrote the brief, Claude Code wrote most of the code, and I checked the parts that can go wrong.</p>
+        <div class="prompt-grid">
+          <figure class="prompt-card">
+            <figcaption class="label">Prompt: the design system</figcaption>
+            <blockquote class="prompt-text"><p>Act as a senior graphic designer. The finish must look agency quality. [...] Highlighter yellow #F2E94E: accent. Only for primary buttons and the single most important result on screen. Never for text on light backgrounds.</p></blockquote>
+            <p class="label">What I checked or changed by hand</p>
+            <p>Checked every text and background pair with a contrast script, so all body text passes WCAG AA. Checked the layout at 375, 768 and 1440 pixels.</p>
+          </figure>
+          <figure class="prompt-card">
+            <figcaption class="label">Prompt: the glass shatter</figcaption>
+            <blockquote class="prompt-text"><p>On click, draw the glass layer to a canvas, then split it into 40 to 60 Voronoi shards radiating from the click point [...] If the average frame time is over 22 ms [...] or prefers-reduced-motion is set: skip the shatter and show a still cracked-glass image that fades out in 300 ms.</p></blockquote>
+            <p class="label">What I checked or changed by hand</p>
+            <p>Tested the shatter, the Skip link and the still fallback with reduced motion switched on. The intro runs once per visit and the canvas is removed afterwards.</p>
+          </figure>
+          <figure class="prompt-card">
+            <figcaption class="label">Prompt: live mode</figcaption>
+            <blockquote class="prompt-text"><p>Validate each JSON response against the expected shape. If it fails, retry once with a short "return valid JSON only" reminder. If it still fails, show a friendly error and offer to show the example instead.</p></blockquote>
+            <p class="label">What I checked or changed by hand</p>
+            <p>The RICE score is recalculated in code instead of trusting the model's arithmetic. Tested the retry, the 4,000 character limit and the limit of 5 live runs per hour.</p>
+          </figure>
+          <figure class="prompt-card">
+            <figcaption class="label">Prompt: the analysis step at runtime</figcaption>
+            <blockquote class="prompt-text"><p>pain_points: 5 to 8 problems that the interviews describe. [...] evidence_quote: an exact quote from the notes, 4 to 15 words, copied word for word. [...] Only use facts from the notes. Do not invent numbers.</p></blockquote>
+            <p class="label">What I checked or changed by hand</p>
+            <p>The code checks that every quote really appears in the notes. I read the saved example line by line before publishing it.</p>
+          </figure>
+        </div>
+        <p class="honest">I have not yet built Power Automate flows in a company. Step 3 shows how I would design them, and I am learning the Power Platform now.</p>
+        <p class="code-link"><a href="https://github.com/ved1211/aumovio-process-assistant">See the code on GitHub</a></p>
+      </div>
+    </section>
+
+    <section class="section section-before" id="before" aria-labelledby="before-title">
+      <div class="wrap">
+        <h2 id="before-title">Where I have done this before</h2>
+        <ul class="before-list">
+          <li class="before-item">
+            <p class="before-org">Maestro Music Institute</p>
+            <p class="before-role">Founding Member and Project Manager</p>
+            <p>Interviewed staff at all 3 branches about how they handled student records, scheduling and the CRM, then moved every branch onto one shared digital format. Supported development of the Maestro Hub web app and trained teachers to use it for scheduling and attendance.</p>
+          </li>
+          <li class="before-item">
+            <p class="before-org">SuperAGI</p>
+            <p class="before-role">Technical Program Manager</p>
+            <p>Introduced 2-week Scrum sprints at a startup with no release process, raising task completion by 30%. Ran customer demos to gather requirements and prioritised them with MoSCoW and RICE. Reported weekly to 10+ stakeholders on progress and risks.</p>
+          </li>
+          <li class="before-item">
+            <p class="before-org">TUM Business Game</p>
+            <p class="before-role">Website Development Manager (voluntary)</p>
+            <p>Owned the website relaunch, set up a CMS and wrote a handover guide so non-technical board members can run the site.</p>
+          </li>
+          <li class="before-item">
+            <p class="before-org">Hochschule Neu-Ulm</p>
+            <p class="before-role">M.Sc. Digital Innovation Management</p>
+            <p>Human-centred design project with user groups, user stories and a journey map. Case study based on interviews with an SAP product manager and a Dimplex supply chain coordinator.</p>
+          </li>
+          <li class="before-item">
+            <p class="before-org">Microsoft 365 Copilot and Claude Code</p>
+            <p class="before-role">Training and daily practice</p>
+            <p>Microsoft 365 Copilot training (MS-4007, MS-4021) and daily work with Claude Code.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band footer">
+    <div class="wrap footer-inner">
+      <p class="footer-avail">Available full time from February 2027 for 6 months, on site in Regensburg.</p>
+      <ul class="footer-contact">
+        <li>Ved Gawade</li>
+        <li><a href="mailto:vedgawade1219@gmail.com">vedgawade1219@gmail.com</a></li>
+        <li><a href="tel:+491637215279">+49 163 7215279</a></li>
+        <li><a href="https://linkedin.com/in/ved-gawade">linkedin.com/in/ved-gawade</a></li>
+        <li><a href="https://ved1211.github.io/portfolio">ved1211.github.io/portfolio</a></li>
+      </ul>
+      <p class="footer-fine">Fictional example data. No cookies, no tracking. Not affiliated with AUMOVIO.</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
